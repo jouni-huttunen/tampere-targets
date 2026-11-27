@@ -33,7 +33,7 @@ The guiding idea: **fetch broadly once, filter locally forever.** Only size and 
 | Parameter | Value |
 |---|---|
 | Listing type | Rentals (`cardType=101`) |
-| Size | ≥ 20 m² |
+| Size | ≥ 40 m² |
 | Rent | ≤ 1400 €/month |
 | Area | 17 Tampere postal codes within about 5 km of Keskustori (list in [02-data-source.md §7](02-data-source.md#7-postal-codes-and-location-ids)) |
 | Default window | Available date is unknown or before 2027-02-01 |
@@ -83,7 +83,7 @@ Each requirement has at least one acceptance criterion in Given / When / Then fo
 - *Given* the script is pasted on a page that is not `asunnot.oikotie.fi`, *when* it starts, *then* it makes no request and shows a clear message.
 - *Given* a capture is already running in the tab, *when* the script is pasted again, *then* the second copy does nothing.
 
-**FR-03 Crawl scope.** Searches use only the 17 postal codes, `size[min]=20` and `price[max]=1400`. No other content filter is ever sent.
+**FR-03 Crawl scope.** Searches use only the 17 postal codes, `size[min]=40` and `price[max]=1400`. No other content filter is ever sent.
 - *Given* any run, *when* its request log is inspected, *then* every search URL carries exactly these filters (plus paging, sorting and, in incremental mode, `published`).
 
 **FR-04 Run planning.** The script chooses between a full sweep and an incremental search:

@@ -24,8 +24,8 @@ export const SORTS = [
 
 const OPEN = [null, null];
 
-// Area starts at 40 m² (the user's choice): the crawl reaches down to 20 m² (config.json
-// sizeMin), so the small flats are captured but out of view until the slider is pulled down.
+// Area starts at 40 m², the same as the crawl floor (config.json sizeMin). Older databases
+// may still hold smaller flats; they show when the slider is pulled down.
 export const DEFAULT_SIZE = [40, null];
 
 // Move-in chips that are off: month keys ("2026-12"), "later" or "unknown" (lib/movein.js).

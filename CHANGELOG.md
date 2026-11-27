@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+**Changed**
+- Crawl scope: searches ask for homes from 40 m² up again (`size[min]=40`, was 20), the same as the UI's default Area floor. About 400 listings instead of 700, so a first run fits within `maxDetails` (600).
+
 ## 1.17.1 — 2026-11-15: No coordinates
 
 Deployed.

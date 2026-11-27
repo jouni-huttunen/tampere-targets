@@ -6,7 +6,7 @@ _Everything here was observed in a real browser unless marked **unverified**. Re
 - Source: `https://asunnot.oikotie.fi`, the rentals section (`cardType=101`).
 - Two JSON endpoints are used: **search** (lists of cards) and **card** (one listing's full detail).
 - **The API answers only inside a real browser.** Node and PowerShell clients get HTTP 403 even with valid tokens and cookies. This is why data is captured with a script the user pastes into DevTools.
-- Size of the job: about **700 listings** in the 17 postal codes with size ≥ 20 m² and rent ≤ 1400 € (703 on 2026-11-15). That is 8 search pages plus one detail request per listing for a first run.
+- Size of the job: about **400 listings** in the 17 postal codes with size ≥ 40 m² and rent ≤ 1400 € (394 of the 703 found from 20 m² on 2026-11-15). That is 4 search pages plus one detail request per listing for a first run.
 
 ## 2. Access and authentication
 Every API request needs three headers. Their values are in `<meta>` tags on any Oikotie HTML page:
@@ -25,7 +25,7 @@ Every API request needs three headers. Their values are in `<meta>` tags on any 
 ```
 GET /api/search?cardType=101
                &locations=<url-encoded JSON>
-               &size[min]=20
+               &size[min]=40
                &price[max]=1400
                &limit=100
                &offset=<N>

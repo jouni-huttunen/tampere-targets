@@ -97,7 +97,7 @@ data/ reports/ dist/ web/dist/ .env      git-ignored
 ```json
 {
   "areas": [ { "zip": "33100", "id": 154182, "lat": 61.491623, "lon": 23.783517 }, "… 17 in total" ],
-  "filters": { "cardType": 101, "sizeMin": 20, "priceMax": 1400 },
+  "filters": { "cardType": 101, "sizeMin": 40, "priceMax": 1400 },
   "places": [
     { "key": "centre",  "name": "Keskustori",              "lat": 61.4978, "lon": 23.7610 },
     { "key": "station", "name": "Tampere railway station", "lat": 61.4983, "lon": 23.7737 }
@@ -261,7 +261,7 @@ Requests are same-origin `fetch` calls with the three `OTA-*` headers, strictly 
   "startedAt": "ISO", "finishedAt": "ISO", "mode": "full|incremental", "ageFilter": null,
   "planReason": "first run", "sweepComplete": true, "found": 381,
   "detailsDue": 381, "detailsPlanned": 381, "stoppedReason": null,
-  "config": { "areas": [], "sizeMin": 20, "priceMax": 1400 },
+  "config": { "areas": [], "sizeMin": 40, "priceMax": 1400 },
   "searchCards": [ { "fetchedAt": "ISO", "card": { } } ],
   "details": { "<cardId>": { "fetchedAt": "ISO", "status": 200, "json": { } } },
   "requests": [ { "at": "ISO", "url": "/api/…", "status": 200, "ms": 312 } ],
@@ -368,7 +368,7 @@ React + Vite. Components: `App`, `BootSequence`, `Header`, `Filters` (the missio
 |---|---|
 | Build year min–max (first, most prominent) | full range; listings without a year are included while the range is untouched |
 | Cost (rent) min–max | full range |
-| Area (size) min–max | from 40 m² (`DEFAULT_SIZE`; the crawl reaches down to 20 m², so the small flats are captured but hidden until the slider is pulled down; a listing without a size is hidden too) |
+| Area (size) min–max | from 40 m² (`DEFAULT_SIZE`, the same as the crawl floor; a listing without a size is hidden) |
 | Rooms min–max | full range |
 | Move-in chips (months, Later, Unknown) | all on except Later |
 | Financing chips (Free-market, Subsidised) | Free-market only |

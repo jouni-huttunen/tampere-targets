@@ -21,7 +21,7 @@ npm install
 | 3. Browse | `npm run ui` | Builds the web app and serves it at http://localhost:3000. |
 | 4. Publish (optional) | `npm run deploy` | Uploads a copy of the UI with the current data to your Azure static website. |
 
-**Capturing:** open asunnot.oikotie.fi in Chrome or Edge, press F12 and open the Console. The first time in a browser profile, type `allow pasting` and press Enter. Paste the script and press Enter, then keep that tab in front until it downloads `oikotie-<time>.json` (about one request every two seconds, so a first full capture takes 10–25 minutes; later runs fetch far less). Then run step 2.
+**Capturing:** open asunnot.oikotie.fi in Chrome or Edge, press F12 and open the Console. The first time in a browser profile, type `allow pasting` and press Enter. Paste the script and press Enter, then keep that tab in front until it downloads `oikotie-<time>.json` (about one request a second, so a first full capture of about 400 listings takes 5–10 minutes; later runs fetch far less). Then run step 2.
 
 Filters are kept in the address bar, so any view can be bookmarked. Back closes a target profile (or goes to the target before it). The shortlist is saved in the browser only.
 
