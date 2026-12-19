@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+**Added**
+- Target profile: the facts end with "Nearest grocery" and "Nearest Alko", the straight-line distance and the store's name (from the ground-intel stores, in RECON and NV).
+- Target profile: every distance is grouped at the bottom of the facts (Range to Keskustori, Range to railway station, then the nearest grocery and Alko).
+
 **Changed**
 - Crawl scope: searches ask for homes from 40 m² up again (`size[min]=40`, was 20), the same as the UI's default Area floor. About 400 listings instead of 700, so a first run fits within `maxDetails` (600).
 

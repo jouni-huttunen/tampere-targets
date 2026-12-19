@@ -347,3 +347,31 @@ test('fit (FR-41): the largest zoom at which every point, with its drawn ring, f
   assert.equal(fitZoom([{ x: 5, y: 5, r: 12 }], 300, 300, { maxZoom: 16 }).zoom, 16);
   assert.equal(fitZoom([{ x: 0, y: 0, r: 200 }, { x: 1, y: 1, r: 200 }], 300, 300, { minZoom: 10, maxZoom: 16 }).zoom, 10);
 });
+
+test('nearest stores (FR-52): the closest grocery and the closest Alko, straight line', async () => {
+  const { haversineKm, nearestStores, storeLabel } = await import('../web/src/lib/nearest.js');
+  const { haversineKm: serverKm } = await import('../src/normalize.mjs');
+  // Synthetic stores round a synthetic home; Alko never counts as a grocery.
+  const home = { lat: 61.5, lon: 23.75 };
+  const stores = [
+    { id: 'a1', group: 'alko', chain: 'Alko', name: 'Alko', addr: 'Testikatu 1', lat: 61.501, lon: 23.75 },
+    { id: 'a2', group: 'alko', chain: 'Alko', name: 'Alko Kauppakeskus', addr: 'Testikatu 9', lat: 61.52, lon: 23.75 },
+    { id: 'k1', group: 'kesko', chain: 'K-Market', name: 'K-Market Testi', addr: 'Testitie 2', lat: 61.505, lon: 23.75 },
+    { id: 's1', group: 's', chain: 'Prisma', name: 'Prisma Testi', addr: 'Testitie 3', lat: 61.49, lon: 23.75 },
+    { id: 'l1', group: 'lidl', chain: 'Lidl', name: 'Lidl', addr: 'Testitie 4', lat: 61.5, lon: 23.7601 },
+    { id: 'x', group: 'kesko', chain: 'K-Market', name: 'No point', lat: null, lon: null },
+  ];
+  const near = nearestStores(stores, home.lat, home.lon);
+  assert.equal(near.alko.store.id, 'a1'); // 0.11 km, closer than every grocery
+  assert.equal(near.grocery.store.id, 'l1'); // Lidl 0.53 km beats K-Market 0.56 km and Prisma 1.1 km
+  assert.equal(near.alko.km, Math.round(serverKm(home.lat, home.lon, 61.501, 23.75) * 1000) / 1000);
+  assert.equal(haversineKm(61.5, 23.75, 61.6, 23.8), serverKm(61.5, 23.75, 61.6, 23.8)); // same formula as the place ranges
+  // No point or no stores of a kind: null.
+  assert.deepEqual(nearestStores(stores, null, 23.75), { grocery: null, alko: null });
+  assert.equal(nearestStores(stores.filter((s) => s.group !== 'alko'), home.lat, home.lon).alko, null);
+  assert.deepEqual(nearestStores(null, home.lat, home.lon), { grocery: null, alko: null });
+  // A store named only by its chain adds the street.
+  assert.equal(storeLabel(stores[0]), 'Alko, Testikatu 1');
+  assert.equal(storeLabel(stores[1]), 'Alko Kauppakeskus');
+  assert.equal(storeLabel(stores[4]), 'Lidl, Testitie 4');
+});

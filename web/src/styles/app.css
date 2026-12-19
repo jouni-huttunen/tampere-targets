@@ -2492,6 +2492,19 @@ input[type='date'].range-field {
   color: var(--ink);
 }
 
+/* The distances (ranges, then nearest grocery and Alko, FR-52) each start a row of their own at
+   the bottom of the facts, so each pair always sits side by side. */
+.fact-row-start {
+  grid-column: 1;
+}
+
+/* The store under a nearest-store distance (FR-52): its own quieter line. */
+.fact-sub {
+  display: block;
+  font-size: var(--fs-sm);
+  color: var(--ink-soft);
+}
+
 .note {
   margin: 0;
   padding: var(--sp-3) var(--sp-4);

@@ -78,6 +78,7 @@ export default function App() {
   const [error, setError] = useState(null);
   const [areas, setAreas] = useState(null);
   const [infra, setInfra] = useState(null); // ground intel for NV (FR-43), loaded on first use
+  const [infraFailed, setInfraFailed] = useState(false); // the profile then shows "—" for the stores
   const [filters, setFilters] = useState(null);
   const [hover, setHover] = useState({ id: null, source: null });
   const [selectedId, setSelectedId] = useState(selectedFromUrl);
@@ -135,17 +136,22 @@ export default function App() {
 
   // The ground intel (stops and stores) is only shown in NV: fetch it the first time NV is on.
   const nv = theme === 'nv';
+  const wantInfra = nv || selectedId != null;
   useEffect(() => {
-    if (!nv || infra) return undefined;
+    if (!wantInfra || infra) return undefined;
     let cancelled = false;
     fetch('/infra.json')
       .then((r) => (r.ok ? r.json() : null))
-      .then((d) => !cancelled && d && setInfra(d))
-      .catch(() => {});
+      .then((d) => {
+        if (cancelled) return;
+        if (d) setInfra(d);
+        else setInfraFailed(true);
+      })
+      .catch(() => !cancelled && setInfraFailed(true));
     return () => {
       cancelled = true;
     };
-  }, [nv, infra]);
+  }, [wantInfra, infra]);
 
   // Keys (lib/keys.js; not while typing, not with Ctrl / Alt / Cmd, not during the boot sequence):
   // Q or N toggles night vision; D or → opens the next target and A or ← the previous one
@@ -555,6 +561,7 @@ export default function App() {
           id={selectedId}
           summary={selectedSummary}
           places={meta?.places ?? []}
+          stores={infra?.stores ?? (infraFailed ? [] : null)}
           noPhotos={meta?.noPhotos ?? false}
           zipNames={zipNames}
           onClose={onClose}

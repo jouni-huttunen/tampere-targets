@@ -1,8 +1,9 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { getJson } from '../lib/api.js';
 import { cachedDetail, loadDetail } from '../lib/details.js';
 import { isTopFloor } from '../lib/filters.js';
 import { availabilityText, fmtDate, fmtDay, fmtEur, fmtFloor, fmtKm, fmtM2, moveInBrief } from '../lib/format.js';
+import { nearestStores, storeLabel } from '../lib/nearest.js';
 import Photo, { PhotoLoader } from './Photo.jsx';
 import RichText from './RichText.jsx';
 import StarButton from './StarButton.jsx';
@@ -172,7 +173,7 @@ function useSwipeStep(enabled, rootRef, paneRef, id, canStep, onStep) {
 }
 
 export default function DetailDrawer({
-  id, summary, places, noPhotos, zipNames, onClose, position = -1, count = 0, onStep, isSaved = false, onToggleSaved, swipe = false,
+  id, summary, places, stores, noPhotos, zipNames, onClose, position = -1, count = 0, onStep, isSaved = false, onToggleSaved, swipe = false,
 }) {
   const [result, setResult] = useState(null);
   // Select by id during render, before effects: never flash the previous target's data.
@@ -228,6 +229,7 @@ export default function DetailDrawer({
   const l = detail ?? summary;
   const approx = l?.location_approx;
   const moveIn = moveInBrief(l);
+  const nearest = useMemo(() => (stores && l ? nearestStores(stores, l.lat, l.lon) : null), [stores, l?.lat, l?.lon]);
 
   return (
     <aside ref={rootRef} className="drawer frame" role="dialog" aria-modal="false" aria-labelledby="drawer-title">
@@ -346,6 +348,18 @@ export default function DetailDrawer({
               ))}
               <Fact label="Landlord / agent" value={l.company_name} />
               <Fact label="Listed" value={l.published_at ? fmtDay(l.published_at) : null} />
+              {/* Every distance together at the bottom (the user's choice), on rows of their own:
+                  the ranges to the places, then the nearest grocery and Alko (FR-52). */}
+              {places.map((p, i) => (
+                <Fact
+                  key={p.key}
+                  label={`Range to ${RANGE_NAMES[p.key] ?? p.name}`}
+                  value={fmtKm(l.dist?.[p.key], approx)}
+                  className={i === 0 ? 'fact-row-start' : undefined}
+                />
+              ))}
+              <StoreFact label="Nearest grocery" first hit={nearest?.grocery} approx={approx} loading={!stores} />
+              <StoreFact label="Nearest Alko" hit={nearest?.alko} approx={approx} loading={!stores} />
             </dl>
             {approx && (
               <p className="note">
@@ -434,9 +448,22 @@ function RawIntel({ id }) {
   );
 }
 
-function Fact({ label, value }) {
+/** "0.4 km" with the store below it; "…" while the store file loads, "—" without a point. */
+function StoreFact({ label, hit, approx, loading, first = false }) {
+  const value = hit ? (
+    <>
+      {fmtKm(hit.km, approx)}
+      <span className="fact-sub">{storeLabel(hit.store)}</span>
+    </>
+  ) : loading ? (
+    <span className="fact-sub">…</span>
+  ) : null;
+  return <Fact label={label} value={value} className={first ? 'fact-row-start' : undefined} />;
+}
+
+function Fact({ label, value, className }) {
   return (
-    <div className="fact">
+    <div className={className ? `fact ${className}` : 'fact'}>
       <dt>{label}</dt>
       <dd>{value === null || value === undefined || value === '' ? '—' : value}</dd>
     </div>
