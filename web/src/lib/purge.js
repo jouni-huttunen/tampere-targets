@@ -1,5 +1,5 @@
 // Scorched earth (FR-51): wipe everything this app remembers in the browser and start clean.
-// Every key the app stores starts with "tcb." (shortlist, theme, panels, list view, the boot
+// Every key the app stores starts with "tcb." (shortlist, applied marks, theme, panels, list view, the boot
 // flag), so only those go: on localhost other apps can share the origin's storage.
 
 export const KEY_PREFIX = 'tcb.';

@@ -1,4 +1,5 @@
 import { memo, useEffect, useMemo } from 'react';
+import { isApplied, isListed } from '../lib/applied.js';
 import { isTopFloor } from '../lib/filters.js';
 import { FINANCING, HOUSING_TYPES, housingCounts } from '../lib/housing.js';
 import { LATER, UNKNOWN, monthLabel, moveInChips } from '../lib/movein.js';
@@ -31,10 +32,12 @@ function Filters({
   onPurge, phone,
 }) {
   const counts = useMemo(() => {
-    const c = { top: 0, zip: {} };
+    const c = { top: 0, applied: 0, zip: {} };
     for (const l of listings ?? []) {
-      if (isTopFloor(l) && !l.removed) c.top++;
-      if (!l.removed) c.zip[l.zip] = (c.zip[l.zip] ?? 0) + 1;
+      if (!isListed(l)) continue;
+      if (isTopFloor(l)) c.top++;
+      if (isApplied(l)) c.applied++;
+      c.zip[l.zip] = (c.zip[l.zip] ?? 0) + 1;
     }
     return c;
   }, [listings]);
@@ -194,6 +197,9 @@ function Filters({
             <h3 className="group-title">Flags</h3>
             <div className="switches">
               <Switch label="Priority targets only" count={saved?.size ?? 0} checked={filters.onlySaved} onChange={(onlySaved) => onChange({ onlySaved })} />
+              {counts.applied > 0 && (
+                <Switch label="Applied only" count={counts.applied} checked={filters.onlyApplied} onChange={(onlyApplied) => onChange({ onlyApplied })} />
+              )}
               <Switch label="Top floor only" count={counts.top} checked={filters.topFloor} onChange={(topFloor) => onChange({ topFloor })} />
             </div>
           </section>

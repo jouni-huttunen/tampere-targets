@@ -8,9 +8,10 @@ const startHidden = () => typeof window !== 'undefined' && window.matchMedia(PHO
 /**
  * Build-year colours always; the other marker styles and reference points behind "More".
  * "Hide" folds it into a small chip with the colour strip; the chip opens it again.
+ * The applied styles are listed only when a mark may show (`applied`, FR-55).
  * In night vision (`intel`) "More" also explains the ground-intel glyphs (FR-43).
  */
-export default function Legend({ intel = false }) {
+export default function Legend({ intel = false, applied = false }) {
   const [hidden, setHidden] = useState(startHidden);
   const [open, setOpen] = useState(false);
   const bins = YEAR_BINS.slice().reverse();
@@ -67,6 +68,18 @@ export default function Legend({ intel = false }) {
             <span className="legend-dot legend-saved mk-y2" aria-hidden="true" />
             priority target
           </li>
+          {applied && (
+            <>
+              <li>
+                <span className="legend-dot legend-applied mk-y4" aria-hidden="true" />
+                applied
+              </li>
+              <li>
+                <span className="legend-dot legend-applied legend-withdrawn" aria-hidden="true" />
+                applied, withdrawn
+              </li>
+            </>
+          )}
           <li>
             <span className="legend-dot legend-approx mk-y4" aria-hidden="true" />
             approx. position

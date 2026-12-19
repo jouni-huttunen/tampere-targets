@@ -1,5 +1,6 @@
 // Pure filter, sort and URL logic for the UI (no React, no DOM), so node:test can cover it.
 // A range is [min, max]; either end may be null, meaning "no limit on that side".
+import { isApplied, isListed } from './applied.js';
 import { FINANCING, SUBSIDISED, TYPE_CODES, financing, hasAnyType } from './housing.js';
 
 export const RANGE_KEYS = ['year', 'rent', 'size', 'rooms'];
@@ -49,6 +50,7 @@ export function defaultFilters() {
     types: [],
     zips: [],
     onlySaved: false,
+    onlyApplied: false,
     topFloor: false,
     sort: 'year',
   };
@@ -100,10 +102,10 @@ export function normalizeRange(range, bounds) {
 
 /**
  * saved: the shortlist (a Set of card ids), used by "only shortlist". Withdrawn (removed) listings
- * never match: they leave the view without notice (the user's choice).
+ * never match: they leave the view without notice (the user's choice), except homes applied to.
  */
 export function matches(l, f, saved = null) {
-  if (l.removed) return false;
+  if (!isListed(l)) return false;
   for (const key of RANGE_KEYS) {
     const range = f[key];
     if (isOpen(range)) continue; // untouched: listings without a value stay in
@@ -115,6 +117,7 @@ export function matches(l, f, saved = null) {
   if (f.types.length && !hasAnyType(l, f.types)) return false;
   if (f.zips.length && !f.zips.includes(l.zip)) return false;
   if (f.onlySaved && !saved?.has(l.card_id)) return false;
+  if (f.onlyApplied && !isApplied(l)) return false;
   if (f.topFloor && !isTopFloor(l)) return false;
   return true;
 }
@@ -156,7 +159,7 @@ export function sortListings(listings, sort) {
 // ---- URL query ----------------------------------------------------------------------
 // year=2010..2026, year=2010.. , rent=..900, moveoff=2026-11,later (the move-in chips switched
 // off; empty = all on), financeoff=subsidised (the financing chips switched off; empty = both on),
-// type=4,8 (only these housing types), zip=33100,33200, top=1 (top floor only), sort=size (an old removed=… or new=1 is ignored). Only
+// type=4,8 (only these housing types), zip=33100,33200, applied=1 (only homes applied to), top=1 (top floor only), sort=size (an old removed=… or new=1 is ignored). Only
 // values that differ from the defaults are written.
 
 const rangeText = ([a, b]) => `${a ?? ''}..${b ?? ''}`;
@@ -183,6 +186,7 @@ export function toQuery(f, defaults) {
   if (f.types.length) q.set('type', f.types.join(','));
   if (f.zips.length) q.set('zip', f.zips.join(','));
   if (f.onlySaved) q.set('saved', '1');
+  if (f.onlyApplied) q.set('applied', '1');
   if (f.topFloor) q.set('top', '1');
   if (f.sort !== defaults.sort) q.set('sort', f.sort);
   return q.toString();
@@ -207,6 +211,7 @@ export function fromQuery(search, defaults, validZips = null) {
       .filter((z) => /^\d{5}$/.test(z) && (!validZips || validZips.includes(z)));
   }
   if (q.get('saved') === '1') f.onlySaved = true;
+  if (q.get('applied') === '1') f.onlyApplied = true;
   if (q.get('top') === '1') f.topFloor = true;
   if (SORTS.some((s) => s.key === q.get('sort'))) f.sort = q.get('sort');
   return f;
@@ -221,6 +226,7 @@ export function activeFilterCount(f, defaults) {
   if (f.types.length) n++;
   if (f.zips.length) n++;
   if (f.onlySaved) n++;
+  if (f.onlyApplied) n++;
   if (f.topFloor) n++;
   return n;
 }

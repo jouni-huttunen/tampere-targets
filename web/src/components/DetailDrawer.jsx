@@ -4,6 +4,7 @@ import { cachedDetail, loadDetail } from '../lib/details.js';
 import { isTopFloor } from '../lib/filters.js';
 import { availabilityText, fmtDate, fmtDay, fmtEur, fmtFloor, fmtKm, fmtM2, moveInBrief } from '../lib/format.js';
 import { nearestStores, storeLabel } from '../lib/nearest.js';
+import { AppliedButton, WithdrawnTag } from './AppliedTags.jsx';
 import Photo, { PhotoLoader } from './Photo.jsx';
 import RichText from './RichText.jsx';
 import StarButton from './StarButton.jsx';
@@ -12,6 +13,7 @@ import StarButton from './StarButton.jsx';
 /** A swipe that starts in these scrolls them (photos, thumbnails, raw JSON); it never changes target. */
 const NO_SWIPE = '.gallery, pre, input, select, textarea';
 const SLIDE_MS = 200;
+const GONE_DETAIL = { photos: [], photo_count: 0 };
 // The profile's distance facts: "Range to Keskustori", "Range to railway station" (the user's
 // wording); any other config place uses its own name.
 const RANGE_NAMES = { centre: 'Keskustori', station: 'railway station' };
@@ -173,12 +175,14 @@ function useSwipeStep(enabled, rootRef, paneRef, id, canStep, onStep) {
 }
 
 export default function DetailDrawer({
-  id, summary, places, stores, noPhotos, zipNames, onClose, position = -1, count = 0, onStep, isSaved = false, onToggleSaved, swipe = false,
+  id, summary, places, stores, noPhotos, zipNames, onClose, position = -1, count = 0, onStep, isSaved = false, onToggleSaved, onToggleApplied, swipe = false,
 }) {
   const [result, setResult] = useState(null);
   // Select by id during render, before effects: never flash the previous target's data.
   const detail = cachedDetail(id) ?? (result?.id === id ? result.detail : null);
-  const error = result?.id === id ? result.error : null;
+  // A home applied to that is no longer in the data: only the row saved with its mark (FR-55).
+  const gone = !!summary?.gone;
+  const error = result?.id === id && !gone ? result.error : null;
   const closeRef = useRef(null);
   const returnFocus = useRef(null);
 
@@ -198,13 +202,13 @@ export default function DetailDrawer({
   }, []);
 
   useEffect(() => {
-    if (cachedDetail(id)) return;
+    if (gone || cachedDetail(id)) return;
     const controller = new AbortController();
     loadDetail(id, { signal: controller.signal })
       .then((detail) => !controller.signal.aborted && setResult({ id, detail }))
       .catch((error) => !controller.signal.aborted && setResult({ id, error }));
     return () => controller.abort();
-  }, [id]);
+  }, [id, gone]);
 
   useEffect(() => {
     const onKey = (e) => {
@@ -269,7 +273,7 @@ export default function DetailDrawer({
       <div className="drawer-scroll" ref={scrollRef}>
         {/* Keyed by target so each one starts fresh. Keys must differ from RawIntel's, its
             neighbour: two children with one key make React leave the old gallery behind. */}
-        <Gallery key={`gallery-${id}`} detail={detail} photoCount={summary?.photo_count ?? 0} noPhotos={noPhotos} />
+        <Gallery key={`gallery-${id}`} detail={gone ? GONE_DETAIL : detail} photoCount={summary?.photo_count ?? 0} noPhotos={noPhotos} />
 
         {/* Everything between the photos and the raw JSON, in one block: on phones it reserves
             sideways drags for the target swipe over its whole area, the gaps and edges included
@@ -294,6 +298,13 @@ export default function DetailDrawer({
                 <span className="meta-key" aria-hidden="true">In</span>
                 <span className="sr-only">Move-in </span>
                 {moveIn.text}
+              </span>
+            )}
+            {/* The step after the star (FR-55): only on a priority target. */}
+            {isSaved && summary && onToggleApplied && (
+              <span className="drawer-applied">
+                <AppliedButton l={summary} onToggle={onToggleApplied} />
+                <WithdrawnTag l={summary} />
               </span>
             )}
             {approx && <span className="tag tag-approx">Approx. position</span>}
@@ -343,9 +354,6 @@ export default function DetailDrawer({
               {l.water_fee != null && String(l.water_fee).trim() !== '' && <Fact label="Water" value={l.water_fee} />}
               {l.deposit_eur != null && <Fact label="Deposit" value={fmtEur(l.deposit_eur)} />}
               {l.furnished === true && <Fact label="Furnished" value="Yes" />}
-              {places.map((p) => (
-                <Fact key={p.key} label={`Range to ${RANGE_NAMES[p.key] ?? p.name}`} value={fmtKm(l.dist?.[p.key], approx)} />
-              ))}
               <Fact label="Landlord / agent" value={l.company_name} />
               <Fact label="Listed" value={l.published_at ? fmtDay(l.published_at) : null} />
               {/* Every distance together at the bottom (the user's choice), on rows of their own:
@@ -368,6 +376,13 @@ export default function DetailDrawer({
               </p>
             )}
 
+            {gone ? (
+              <p className="note">
+                This home has left Oikotie. These are the facts saved when you marked it as applied; its photos, lease terms and
+                description are gone.
+              </p>
+            ) : (
+            <>
             <section className="drawer-section" aria-busy={!detail}>
               <h3 className="section-title">Lease terms</h3>
               {detail ? (
@@ -393,6 +408,8 @@ export default function DetailDrawer({
                   <RichText text={detail.description} />
                 </section>
               )
+            )}
+            </>
             )}
 
             {l.url && (

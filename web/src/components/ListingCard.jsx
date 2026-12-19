@@ -1,6 +1,8 @@
 import { memo, useCallback } from 'react';
+import { isApplied } from '../lib/applied.js';
 import { rentPerM2 } from '../lib/filters.js';
 import { availabilityText, fmtEur, fmtKm, fmtM2, fmtPerM2, roomsText, yearBin } from '../lib/format.js';
+import AppliedTags from './AppliedTags.jsx';
 import Photo from './Photo.jsx';
 import StarButton from './StarButton.jsx';
 
@@ -45,7 +47,7 @@ function ListingCard({ l, index = 0, view, outside = false, active, selected, sa
           <Photo src={view === 'cards' ? (l.thumb_large_url ?? l.thumb_url) : (l.thumb_url ?? l.thumb_large_url)} noPhotos={noPhotos} />
           {view === 'cards' && (
             <>
-              <span className="card-tags">{tags}</span>
+              <span className="card-tags">{tags}<AppliedTags l={l} /></span>
               {/* In the photo view, the year and place are set over the darkened foot of the photo. */}
               <span className="card-overlay">
                 <span className="card-year">{l.build_year ?? <span className="card-year-unknown">Year ?</span>}</span>
@@ -82,6 +84,12 @@ function ListingCard({ l, index = 0, view, outside = false, active, selected, sa
             </span>
           </span>
           {l.location_approx && <span className="card-approx">Approx. position</span>}
+          {/* A line of its own in the rows: beside the address it would leave a phone no room for it. */}
+          {view === 'rows' && isApplied(l) && (
+            <span className="card-applied">
+              <AppliedTags l={l} short />
+            </span>
+          )}
         </span>
         <span className="card-rent">
           {fmtEur(l.rent_eur)}

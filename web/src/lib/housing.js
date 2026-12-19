@@ -8,6 +8,8 @@
 // Types: the special housing forms (2, 4–8), which Arava is not one of. A listing can have several
 // (e.g. [4, 9], a free-market shared flat).
 
+import { isListed } from './applied.js';
+
 const ARAVA = 3;
 
 export const FREE = 'free';
@@ -42,13 +44,13 @@ export function hasAnyType(l, codes) {
 }
 
 /**
- * Counts for both chip rows, over the listings not removed (like the move-in chips):
+ * Counts for both chip rows, over the listings the app shows (like the move-in chips):
  * { financing: { free, subsidised }, types: { [code]: n } }.
  */
 export function housingCounts(listings) {
   const c = { financing: { [FREE]: 0, [SUBSIDISED]: 0 }, types: Object.fromEntries(TYPE_CODES.map((k) => [k, 0])) };
   for (const l of listings) {
-    if (l.removed) continue;
+    if (!isListed(l)) continue;
     c.financing[financing(l)]++;
     for (const code of new Set(typesOf(l))) if (code in c.types) c.types[code]++;
   }

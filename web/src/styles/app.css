@@ -1115,6 +1115,17 @@ input[type='date'].range-field {
   color: var(--star);
 }
 
+.chip-applied[aria-pressed='true'] {
+  border-color: var(--applied);
+  background: var(--applied-a20);
+  color: var(--applied);
+  box-shadow: inset 2px 0 0 var(--applied);
+}
+
+.chip-applied [aria-hidden='true'] {
+  color: var(--applied);
+}
+
 .switches {
   display: grid;
   gap: var(--sp-3);
@@ -1251,7 +1262,7 @@ input[type='date'].range-field {
   color: var(--accent);
 }
 
-/* One row: priority chip, order select, rows/cards switch. */
+/* Two rows: the priority and applied chips with the rows/cards switch, then the order select. */
 .list-bar {
   display: flex;
   flex-wrap: wrap;
@@ -1266,17 +1277,18 @@ input[type='date'].range-field {
   display: contents;
 }
 
-.list-bar .chip-star {
+.list-bar .chip-small {
   order: 1;
 }
 
-.list-bar .sort {
+.list-bar .segmented {
   order: 2;
-  flex: 1;
+  margin-left: auto;
 }
 
-.list-bar .segmented {
+.list-bar .sort {
   order: 3;
+  flex: 1 1 100%;
 }
 
 .segmented {
@@ -1633,6 +1645,26 @@ input[type='date'].range-field {
   color: var(--ink-inverse);
 }
 
+/* Applied to (FR-55), and withdrawn from Oikotie since. Over a glass base, as they also sit on photos. */
+.tag-applied {
+  gap: 5px;
+  border-color: var(--applied);
+  background: linear-gradient(var(--applied-a20), var(--applied-a20)), var(--glass-strong);
+  color: var(--applied);
+}
+
+.tag-tick {
+  flex: none;
+  width: 9px;
+  height: 9px;
+}
+
+.tag-withdrawn {
+  border-color: var(--danger);
+  background: var(--glass-strong);
+  color: var(--danger);
+}
+
 .card-body {
   display: grid;
   gap: 3px;
@@ -1756,6 +1788,15 @@ input[type='date'].range-field {
   color: var(--accent);
 }
 
+/* Reaches a little under the rent, where the row is empty up to the star, so both tags share a line. */
+.card-applied {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+  width: calc(100% + 48px);
+  margin-top: 3px;
+}
+
 .card-approx {
   font-family: var(--font-mono);
   font-size: var(--fs-3xs);
@@ -1835,6 +1876,45 @@ input[type='date'].range-field {
   background: var(--hot-a20);
   color: var(--hot-strong);
   filter: none;
+}
+
+/* Applied, the step after the star: the same button in the applied colour. */
+.applied-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  height: 28px;
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--r-sm);
+  background: transparent;
+  font-family: var(--font-display);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition:
+    color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
+}
+
+.applied-btn:hover {
+  border-color: var(--applied);
+  color: var(--applied);
+}
+
+.applied-btn.is-applied {
+  border-color: var(--applied);
+  background: var(--applied-a20);
+  color: var(--applied);
+}
+
+.applied-tick {
+  flex: none;
+  width: 12px;
+  height: 12px;
 }
 
 .card-star {
@@ -2154,6 +2234,14 @@ input[type='date'].range-field {
 .drawer-tags .tag {
   height: 28px;
   padding: 0 var(--sp-3);
+}
+
+/* Applied and withdrawn: together on a line of their own under the star row. */
+.drawer-applied {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
 }
 
 /* Move-in, up front on the star row: the list rows' "IN 1.12.2026" style, at the right end.
@@ -2717,6 +2805,25 @@ input[type='date'].range-field {
   stroke: var(--priority);
   stroke-width: 3;
   stroke-dasharray: none;
+}
+
+/* A home applied to that has left Oikotie: hollow, inside its broken applied ring. */
+.mk.is-withdrawn {
+  fill: var(--surface-sunk);
+  stroke: var(--danger);
+  stroke-width: 2;
+  filter: none;
+}
+
+.mk-applied {
+  stroke: var(--applied);
+  stroke-width: 2;
+  filter: var(--applied-glow);
+}
+
+.mk-applied.is-withdrawn {
+  stroke-dasharray: 5 4;
+  filter: none;
 }
 
 .mk.is-hover,
@@ -3670,6 +3777,17 @@ input[type='date'].range-field {
 
 .legend-saved {
   border: 2.5px solid var(--priority);
+}
+
+.legend-applied {
+  outline: 1.5px solid var(--applied);
+  outline-offset: 1.5px;
+}
+
+.legend-withdrawn {
+  border-color: var(--danger);
+  background: var(--surface-sunk);
+  outline-style: dashed;
 }
 
 .legend-group {
@@ -5286,16 +5404,6 @@ input[type='date'].range-field {
     letter-spacing: 0.06em;
   }
 
-  .list-bar .segmented {
-    order: 2;
-    margin-left: auto;
-  }
-
-  .list-bar .sort {
-    order: 3;
-    flex: 1 1 100%;
-  }
-
   .card-rows {
     gap: var(--sp-2);
     padding: 7px var(--sp-3);
@@ -5303,6 +5411,29 @@ input[type='date'].range-field {
 
   .card-meta {
     gap: 0 var(--sp-2);
+  }
+}
+
+/* Phones held sideways: the list bar stays one row (the list has little height), so its chips show
+   only their mark and count; the words stay for screen readers. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .list-bar .chip-word,
+  .list-bar .sort-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .list-bar .sort {
+    order: 2;
+    flex: 1 1 0;
+  }
+
+  .list-bar .segmented {
+    order: 3;
   }
 }
 

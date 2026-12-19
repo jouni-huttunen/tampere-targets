@@ -3,6 +3,7 @@
 ## Unreleased
 
 **Added**
+- Applied: a starred home's profile has a Mark as applied button. The home then gets an APPLIED tag with the day, a ring on the map, and an Applied filter beside Priority (`applied=1`), and stays visible, marked WITHDRAWN, after it leaves Oikotie. Saved in that browser only, like the stars (FR-55).
 - Quick check: `npm run check` copies a small script for the Oikotie console that says in a few seconds whether homes or rents changed since the last import, and lists the new, gone and re-priced ones. It saves nothing (FR-54).
 - Kitchen model: tapping the table, a chair, the coffee maker, the oven, hob or microwave shows the product the photos identify (Artek Aalto Table 82B and Chair 611, Moccamaster KBG Select, AEG) and how it was recognised.
 - Kitchen model: every view now shows the kitchen's own surfaces: warm white fronts with black handles, black worktop, white splashback, striped wallpaper, oak-look floor, the woven rug, the table and webbed chairs, the chandelier, lit for the evening with the LED strips on. They rise with the opening scan, and the lines stay as faint edges; labels, dimensions, X-ray and tapping a unit work as before. A Wireframe toggle (after X-ray, key W) brings back the line drawing. Matched by eye to the photos; no photo is used.
@@ -11,6 +12,7 @@
 - Target profile: every distance is grouped at the bottom of the facts (Range to Keskustori, Range to railway station, then the nearest grocery and Alko).
 
 **Changed**
+- Target list: the order select has a row of its own under the Priority and Applied chips (on a phone held sideways all share one row, the chips showing only their mark and count).
 - Crawl scope: searches ask for homes from 40 m² up again (`size[min]=40`, was 20), the same as the UI's default Area floor. About 400 listings instead of 700, so a first run fits within `maxDetails` (600).
 
 **Fixed**

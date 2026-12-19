@@ -2,6 +2,7 @@ import L from 'leaflet';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { GeoJSON, LayerGroup, LayersControl, MapContainer, Marker, Pane, ScaleControl, TileLayer, Tooltip, useMap } from 'react-leaflet';
+import { appliedText, isApplied, isWithdrawn } from '../lib/applied.js';
 import { fmtEur, fmtM2, yearBin } from '../lib/format.js';
 import { fitZoom } from '../lib/fit.js';
 import { sameIds } from '../lib/inview.js';
@@ -55,7 +56,8 @@ const BASE_MAPS = [
 ];
 const PAAVO = 'Postal areas &copy; <a href="https://www.stat.fi/en/">Statistics Finland</a> (CC BY 4.0)';
 
-const R = { base: 6.5, hover: 10 };
+// applied: the ring around a home applied to (FR-55), clear of the marker also at hover size.
+const R = { base: 6.5, hover: 10, applied: 12.5 };
 // Selecting a target moves the map only if its marker is closer than this to an edge of the visible
 // map (or off it), and then only far enough to bring it this far inside: room for the 96 px reticle.
 const EDGE_MARGIN = 48;
@@ -75,7 +77,7 @@ export default memo(MapView);
 // per view and no full-map blend, which is costly on phone GPUs. Desktop keeps it.
 const LIGHT_GRAPHICS = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
 
-function MapView({ listings, places, areas, infra, nv, hoverId, selectedId, saved, onHover, onSelect, onViewChange, onLockLost, commandsRef, fitKey }) {
+function MapView({ listings, places, areas, infra, nv, hoverId, selectedId, saved, onHover, onSelect, onViewChange, onLockLost, commandsRef, fitKey, showApplied }) {
   const [map, setMap] = useState(null);
   const readoutRef = useRef(null);
   const located = useMemo(() => listings.filter((l) => l.lat != null && l.lon != null), [listings]);
@@ -219,7 +221,7 @@ function MapView({ listings, places, areas, infra, nv, hoverId, selectedId, save
       <p className="map-readout" ref={readoutRef} aria-hidden="true">
         &nbsp;
       </p>
-      <LegendPanel intel={nv && !!infra} />
+      <LegendPanel intel={nv && !!infra} applied={showApplied} />
     </>
   );
 }
@@ -386,6 +388,7 @@ function ListingMarkers({ listings, hoverId, selectedId, saved, onHover, onSelec
   const layers = useRef(new Map()); // card_id → { marker, listing }: markers on the map now
   const cache = useRef(new Map()); // every marker ever made, reused when a filter brings it back
   const rings = useRef(new Map()); // "lat,lon,n" → faint circle marking a shared point
+  const halos = useRef(new Map()); // card_id → ring around a home applied to (FR-55)
   const groups = useRef([]); // [{ center: LatLng, ids: [...] }] with more than one id
   const group = useRef(null);
   const handlers = useRef({ onHover, onSelect, onViewChange, onLockLost });
@@ -480,6 +483,7 @@ function ListingMarkers({ listings, hoverId, selectedId, saved, onHover, onSelec
       layers.current.clear();
       cache.current.clear();
       rings.current.clear();
+      halos.current.clear();
     };
   }, [map]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -529,6 +533,7 @@ function ListingMarkers({ listings, hoverId, selectedId, saved, onHover, onSelec
     const entry = layers.current.get(id);
     if (!entry || entry.marker.getLatLng().equals(at)) return;
     entry.marker.setLatLng(at);
+    halos.current.get(id)?.setLatLng(at);
   }
 
   /**
@@ -553,6 +558,36 @@ function ListingMarkers({ listings, hoverId, selectedId, saved, onHover, onSelec
     syncLock();
   }
 
+  function dropHalo(id) {
+    const halo = halos.current.get(id);
+    if (halo) group.current.removeLayer(halo);
+    halos.current.delete(id);
+  }
+
+  /**
+   * A marker's applied ring and tooltip follow its listing: starring or unstarring a home applied
+   * to shows or hides its mark while the marker stays on the map (FR-55). paint() sets the rest.
+   */
+  function syncApplied(id, l) {
+    const entry = layers.current.get(id);
+    if (entry.listing.applied_at !== l.applied_at) entry.marker.setTooltipContent(textNode(tipText(l), 'tip-text'));
+    entry.listing = l;
+    if (!isApplied(l)) {
+      dropHalo(id);
+      return;
+    }
+    if (halos.current.has(id)) return;
+    const halo = L.circleMarker(entry.marker.getLatLng(), {
+      radius: R.applied,
+      className: `mk-applied ${isWithdrawn(l) ? 'is-withdrawn' : ''}`.trim(),
+      interactive: false,
+      fill: false,
+      weight: 2,
+    });
+    halo.addTo(group.current);
+    halos.current.set(id, halo);
+  }
+
   // Add and remove markers as the filtered list changes, then regroup shared points.
   useEffect(() => {
     const g = group.current;
@@ -561,10 +596,14 @@ function ListingMarkers({ listings, hoverId, selectedId, saved, onHover, onSelec
       if (!wanted.has(id)) {
         g.removeLayer(entry.marker);
         layers.current.delete(id);
+        dropHalo(id);
       }
     }
     for (const [id, l] of wanted) {
-      if (layers.current.has(id)) continue;
+      if (layers.current.has(id)) {
+        syncApplied(id, l);
+        continue;
+      }
       let entry = cache.current.get(id);
       if (!entry) {
         const classes = ['mk', `mk-y${yearBin(l.build_year)}`];
@@ -576,9 +615,7 @@ function ListingMarkers({ listings, hoverId, selectedId, saved, onHover, onSelec
           fillOpacity: 1,
           bubblingMouseEvents: false,
         });
-        const { rent, rest } = tipParts(l);
-        const tip = `${rent} · ${rest}${l.location_approx ? ' (approximate location)' : ''}`;
-        marker.bindTooltip(textNode(tip, 'tip-text'), { direction: 'top', offset: [0, -8], className: 'map-tip' });
+        marker.bindTooltip(textNode(tipText(l), 'tip-text'), { direction: 'top', offset: [0, -8], className: 'map-tip' });
         marker.on('mouseover', () => !dragging.current && handlers.current.onHover(id, 'map'));
         marker.on('mouseout', () => handlers.current.onHover(null, 'map'));
         marker.on('click', () => handlers.current.onSelect(id, 'map'));
@@ -587,6 +624,7 @@ function ListingMarkers({ listings, hoverId, selectedId, saved, onHover, onSelec
       }
       entry.marker.addTo(g);
       layers.current.set(id, entry);
+      syncApplied(id, l);
     }
 
     // Regroup shared points. Rings that still describe a group stay; only changed ones are redrawn.
@@ -635,6 +673,7 @@ function ListingMarkers({ listings, hoverId, selectedId, saved, onHover, onSelec
     el?.classList.toggle('is-hover', id === h);
     el?.classList.toggle('is-selected', id === s);
     el?.classList.toggle('is-saved', !!sv?.has(id));
+    el?.classList.toggle('is-withdrawn', isWithdrawn(entry.listing));
     const radius = hot ? R.hover : R.base;
     if (entry.marker.getRadius() !== radius) entry.marker.setRadius(radius);
     if (hot) entry.marker.bringToFront();
@@ -734,6 +773,14 @@ function tipParts(l) {
     rent: l.rent_eur == null ? 'Rent unknown' : `${fmtEur(l.rent_eur)}/mo`,
     rest: `${l.build_year ?? 'Year unknown'} · ${fmtM2(l.size_m2)} · ${l.address ?? l.district ?? ''}`,
   };
+}
+
+/** The whole marker tooltip: the facts, then what is special about the home. */
+function tipText(l) {
+  const { rent, rest } = tipParts(l);
+  const approx = l.location_approx ? ' (approximate location)' : '';
+  const applied = isApplied(l) ? ` · ${appliedText(l)}${isWithdrawn(l) ? ', withdrawn' : ''}` : '';
+  return `${rent} · ${rest}${approx}${applied}`;
 }
 
 /** Listing text goes into the lock label's HTML: escape it. */

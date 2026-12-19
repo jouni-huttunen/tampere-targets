@@ -21,6 +21,7 @@ import {
   toQuery,
 } from './lib/filters.js';
 import { splitByView, stepIndex } from './lib/inview.js';
+import { APPLIED_KEY, isApplied, isListed, loadApplied, marksKey, parseApplied, saveApplied, toggledApplied, withMarks } from './lib/applied.js';
 import { SHORTLIST_KEY, liveShortlist, loadShortlist, parseShortlist, saveShortlist, toggled } from './lib/shortlist.js';
 import { listingFromSearch, profileState, searchWithListing, stepsToMain } from './lib/history.js';
 import { applyTheme, loadTheme, saveTheme } from './lib/theme.js';
@@ -74,7 +75,7 @@ function isTyping(el) {
 
 export default function App() {
   const [meta, setMeta] = useState(null);
-  const [listings, setListings] = useState(null);
+  const [loaded, setListings] = useState(null); // as the API sends them; the app uses `listings`
   const [error, setError] = useState(null);
   const [areas, setAreas] = useState(null);
   const [infra, setInfra] = useState(null); // ground intel for NV (FR-43), loaded on first use
@@ -83,6 +84,12 @@ export default function App() {
   const [hover, setHover] = useState({ id: null, source: null });
   const [selectedId, setSelectedId] = useState(selectedFromUrl);
   const [saved, setSaved] = useState(() => loadShortlist());
+  // Homes applied to (FR-55), kept in this browser like the stars and shown only while starred.
+  // Keyed by the marks that show, so starring any other home does not rebuild the list.
+  const [applied, setApplied] = useState(() => loadApplied());
+  const markKey = marksKey(applied, saved);
+  const listings = useMemo(() => loaded && withMarks(loaded, applied, saved), [loaded, markKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const appliedCount = useMemo(() => (listings ?? []).filter(isApplied).length, [listings]);
   const [phase, setPhase] = useState(firstPhase);
   const wide = useMediaQuery(WIDE_QUERY);
   const stacked = useMediaQuery(STACKED_QUERY);
@@ -134,7 +141,8 @@ export default function App() {
     ];
   }, []);
 
-  // The ground intel (stops and stores) is only shown in NV: fetch it the first time NV is on.
+  // The ground intel (stops and stores) is only shown in NV: fetch it the first time NV is on,
+  // or the first time a profile opens (its nearest grocery and Alko, FR-52).
   const nv = theme === 'nv';
   const wantInfra = nv || selectedId != null;
   useEffect(() => {
@@ -221,7 +229,13 @@ export default function App() {
     saveShortlist(saved);
   }, [saved]);
   useEffect(() => {
-    const onStorage = (e) => e.key === SHORTLIST_KEY && setSaved(parseShortlist(e.newValue));
+    saveApplied(applied);
+  }, [applied]);
+  useEffect(() => {
+    const onStorage = (e) => {
+      if (e.key === SHORTLIST_KEY) setSaved(parseShortlist(e.newValue));
+      else if (e.key === APPLIED_KEY) setApplied(parseApplied(e.newValue));
+    };
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
   }, []);
@@ -252,9 +266,10 @@ export default function App() {
   // the expensive part (filter, sort, ~400 rows, the markers) catches up when there is time,
   // skipping in-between values while the thumb is dragged.
   const deferredFilters = useDeferredValue(filters);
-  // "N / M targets": M counts the listings still on Oikotie (withdrawn ones are never shown).
+  // "N / M targets": M counts the listings still on Oikotie (withdrawn ones are never shown)
+  // and the homes applied to, which stay after they are withdrawn (FR-55).
   const activeIds = useMemo(
-    () => (listings ? new Set(listings.filter((l) => !l.removed).map((l) => l.card_id)) : null),
+    () => (listings ? new Set(listings.filter(isListed).map((l) => l.card_id)) : null),
     [listings],
   );
   const activeCount = activeIds?.size ?? 0;
@@ -404,6 +419,13 @@ export default function App() {
   const onSort = useCallback((sort) => update({ sort }), [update]);
   const onOnlySaved = useCallback((onlySaved) => update({ onlySaved }), [update]);
 
+  const onOnlyApplied = useCallback((onlyApplied) => update({ onlyApplied }), [update]);
+
+  // With no applied mark to show, the filter has no chip or switch: never leave it on unseen.
+  useEffect(() => {
+    if (listings && filters?.onlyApplied && appliedCount === 0) update({ onlyApplied: false });
+  }, [listings, filters, appliedCount, update]);
+
   const selectedSummary = useMemo(
     () => listings?.find((l) => l.card_id === selectedId) ?? null,
     [listings, selectedId],
@@ -515,6 +537,7 @@ export default function App() {
             onLockLost={onClose}
             commandsRef={mapCommands}
             fitKey={fitKey}
+            showApplied={appliedCount > 0}
           />
           {phase === 'deploy' && <div className="map-sweep" aria-hidden="true" />}
         </section>
@@ -548,6 +571,9 @@ export default function App() {
           onToggleSaved={toggleSaved}
           onlySaved={filters?.onlySaved ?? false}
           onOnlySaved={onOnlySaved}
+          appliedCount={appliedCount}
+          onlyApplied={filters?.onlyApplied ?? false}
+          onOnlyApplied={onOnlyApplied}
           animateIn={phase !== 'boot'}
           stacked={stacked}
           selectSource={selectSource}
@@ -571,6 +597,7 @@ export default function App() {
           swipe={phone}
           isSaved={saved.has(selectedId)}
           onToggleSaved={() => toggleSaved(selectedId)}
+          onToggleApplied={() => setApplied((marks) => toggledApplied(marks, selectedSummary))}
         />
       )}
       {manualOpen && <FieldManual onClose={closeManual} onPurge={purge} />}

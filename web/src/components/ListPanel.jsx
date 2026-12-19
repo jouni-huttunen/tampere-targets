@@ -18,7 +18,7 @@ export default memo(ListPanel);
 
 function ListPanel({
   listings, inViewCount = null, loading, error, sort, onSort, hover, selectedId, onHover, onSelect, onReset, noPhotos,
-  saved, onToggleSaved, onlySaved, onOnlySaved, animateIn = true, stacked = false, selectSource = null, onHide, hideRef,
+  saved, onToggleSaved, onlySaved, onOnlySaved, appliedCount = 0, onlyApplied = false, onOnlyApplied, animateIn = true, stacked = false, selectSource = null, onHide, hideRef,
 }) {
   const registry = useRef(new Map());
   // Rows (compact, the default) or cards (large photos); remembered in this browser.
@@ -148,8 +148,20 @@ function ListPanel({
             disabled={busy}
             title="Show only your priority targets"
           >
-            <span aria-hidden="true">★</span> Priority <span className="chip-count">{saved.size}</span>
+            <span aria-hidden="true">★</span> <span className="chip-word">Priority</span> <span className="chip-count">{saved.size}</span>
           </button>
+          {appliedCount > 0 && (
+            <button
+              type="button"
+              className="chip chip-small chip-applied"
+              aria-pressed={onlyApplied}
+              onClick={() => onOnlyApplied(!onlyApplied)}
+              disabled={busy}
+              title="Show only the homes you have applied to"
+            >
+              <span aria-hidden="true">✓</span> <span className="chip-word">Applied</span> <span className="chip-count">{appliedCount}</span>
+            </button>
+          )}
           <label className="sort">
             <span className="sort-label">Order</span>
             <select value={sort} onChange={(e) => onSort(e.target.value)} disabled={busy}>

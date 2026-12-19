@@ -11,6 +11,8 @@
 // A month before the fetch month (a date already past) counts as the fetch month. Months are
 // read in Helsinki time.
 
+import { isListed } from './applied.js';
+
 const FI_MONTHS = ['tammi', 'helmi', 'maalis', 'huhti', 'touko', 'kesä', 'heinä', 'elo', 'syys', 'loka', 'marras', 'joulu'];
 const EN_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -99,14 +101,14 @@ export function monthLabel(key) {
 /**
  * The chips, in order: every month from the earliest one any listing has up to the month before
  * the cutoff (months with no listing included, so the row never has gaps), then Later and
- * Unknown. Each with its count of listings (removed ones are not counted). Listings must carry
+ * Unknown. Each with its count of listings (withdrawn ones are not counted, unless applied to). Listings must carry
  * `move_in` (moveInBucket).
  */
 export function moveInChips(listings, windowCutoff) {
   const count = new Map();
   let first = null;
   for (const l of listings) {
-    if (l.removed) continue;
+    if (!isListed(l)) continue;
     count.set(l.move_in, (count.get(l.move_in) ?? 0) + 1);
     if (l.move_in !== LATER && l.move_in !== UNKNOWN && (first == null || l.move_in < first)) first = l.move_in;
   }

@@ -34,6 +34,7 @@
   --c-amber-400: #ffa43a;
   --c-amber-700: #8a5512;
   --c-red-400: #ff7468;
+  --c-mint-400: #5cf2b0;
 
   /* Roles */
   --bg: var(--c-navy-900);
@@ -55,6 +56,8 @@
   --hot-strong: var(--c-amber-200);
   --hot-deep: var(--c-amber-700);
   --danger: var(--c-red-400);
+  /* Applied to (FR-55): mint in RECON; in NV, where everything is green, an icy aqua. */
+  --applied: var(--c-mint-400);
   --hairline: var(--c-steel-500);
   --hairline-strong: var(--c-steel-400);
   --line-bright: var(--c-steel-300);
@@ -69,6 +72,8 @@
   --accent-a70: rgb(56 200 255 / 0.7);
   --hot-a20: rgb(255 164 58 / 0.2);
   --hot-a50: rgb(255 164 58 / 0.5);
+  --applied-a20: rgb(92 242 176 / 0.16);
+  --applied-glow: drop-shadow(0 0 4px rgb(92 242 176 / 0.6));
   /* Scorched earth (FR-51): the one place the console goes red. */
   --danger-a10: rgb(255 116 104 / 0.1);
   --danger-a20: rgb(255 116 104 / 0.2);
@@ -319,6 +324,7 @@
   --c-amber-400: #d4ff5e;
   --c-amber-700: #5f7a12;
   --c-red-400: #ff8066;
+  --c-mint-400: #a6fff4;
 
   --scrim: rgb(2 6 4 / 0.72);
   --glass: rgb(5 13 8 / 0.86);
@@ -329,6 +335,8 @@
   --accent-a70: rgb(61 220 132 / 0.7);
   --hot-a20: rgb(212 255 94 / 0.2);
   --hot-a50: rgb(212 255 94 / 0.5);
+  --applied-a20: rgb(166 255 244 / 0.16);
+  --applied-glow: drop-shadow(0 0 4px rgb(166 255 244 / 0.6));
   --danger-a10: rgb(255 128 102 / 0.1);
   --danger-a20: rgb(255 128 102 / 0.2);
   --danger-a50: rgb(255 128 102 / 0.5);
