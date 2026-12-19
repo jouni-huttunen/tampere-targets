@@ -79,6 +79,11 @@ Each requirement has at least one acceptance criterion in Given / When / Then fo
 - *Given* an empty or missing database, *when* the user runs `npm run capture`, *then* `dist/capture.js` exists, plans an initial full run, and the clipboard holds the same text.
 - *Given* a database with earlier runs, *when* the script is built, *then* it contains each active listing's id, search hash, detail fetch time and window flag.
 
+**FR-54 Quick check** (the user's request, 2026-12-19). `npm run check` writes `dist/check.js` and copies it to the clipboard. Pasted like the capture, it reads the search pages only (about 5 requests, the same filters, pacing and stop rules) and compares them with the active listings of the last complete import. Its panel says "No changes since <date>" or counts and lists the new, gone and re-priced homes, with links. It downloads nothing and changes nothing. Move-in dates, lease texts and other details are not compared.
+- *Given* the same homes at the same rents, *when* the check runs, *then* the panel says "No changes" even if visit counts or descriptions differ.
+- *Given* a search cut short (403, 429, stop, errors), *when* it ends, *then* no verdict is given; *given* results that moved while reading, *then* gone homes are not listed and "No changes" is never claimed.
+- *Given* no imported full sweep, *when* the user runs `npm run check`, *then* it builds nothing and points to `npm run capture`.
+
 **FR-02 Run only on Oikotie.** The script reads the `OTA-*` tokens from the page's meta tags and refuses to start anywhere else or twice.
 - *Given* the script is pasted on a page that is not `asunnot.oikotie.fi`, *when* it starts, *then* it makes no request and shows a clear message.
 - *Given* a capture is already running in the tab, *when* the script is pasted again, *then* the second copy does nothing.

@@ -198,12 +198,13 @@ export function fakeOikotie(world, respond = () => null) {
 export async function runCaptureScript({
   state,
   config,
+  build = buildCaptureScript,
   fetch,
   hostname = 'asunnot.oikotie.fi',
   metas = { 'api-token': 'tok-1', cuid: 'cuid-1', loaded: '1700000000' },
   onTimer = null,
 }) {
-  const script = buildCaptureScript({ state, config });
+  const script = build({ state, config });
   const downloads = [];
   const blobs = new Map();
   const timers = [];
@@ -276,10 +277,10 @@ export async function runCaptureScript({
   sandbox.window = sandbox;
   vm.createContext(sandbox);
   vm.runInContext(script, sandbox);
-  if (sandbox.__tcbCapture) await sandbox.__tcbCapture.promise;
+  const result = sandbox.__tcbCapture ? await sandbox.__tcbCapture.promise : null;
   const file = downloads.length ? JSON.parse(await downloads.at(-1).blob.text()) : null;
   const panelText = elements.map((el) => el.textContent).filter(Boolean).join('\n');
-  return { file, downloads, timers, events, panelText, sandbox };
+  return { file, result, downloads, timers, events, panelText, elements, sandbox };
 }
 
 export function emptyState(extra = {}) {

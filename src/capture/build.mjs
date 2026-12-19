@@ -56,27 +56,39 @@ export function resolveAreaIds(config, db) {
   return config;
 }
 
-export function buildCaptureScript({ state, config }) {
+/** One pasteable IIFE: shared functions, the given in-page files, STATE and CONFIG, then `start`. */
+export function buildScript({ title, state, config, files, start }) {
   const shared = SHARED.map((name) => stripModuleSyntax(readFileSync(path.join(HERE, '..', 'shared', name), 'utf8')));
-  const browser = readFileSync(path.join(HERE, 'browser.js'), 'utf8');
+  const inPage = files.map((name) => readFileSync(path.join(HERE, name), 'utf8'));
   const script = [
-    `/* tampere-city-boy capture script, built ${state.generatedAt}. Paste into the DevTools console on asunnot.oikotie.fi. */`,
+    `/* tampere-city-boy ${title} script, built ${state.generatedAt}. Paste into the DevTools console on asunnot.oikotie.fi. */`,
     '(function () {',
     "'use strict';",
     `const STATE = ${asciiJson(state)};`,
     `const CONFIG = ${asciiJson(config)};`,
     ...shared,
-    browser,
-    'tcbStart();',
+    ...inPage,
+    start,
     '})();',
     '',
   ].join('\n');
   const bad = /[^\x09\x0a\x0d\x20-\x7e]/.exec(script);
-  if (bad) throw new Error(`Capture script contains a non-ASCII character at offset ${bad.index}`);
+  if (bad) throw new Error(`The ${title} script contains a non-ASCII character at offset ${bad.index}`);
   return script;
 }
 
-function copyToClipboard(file, text) {
+export function buildCaptureScript({ state, config }) {
+  return buildScript({
+    title: 'capture',
+    state,
+    config,
+    files: ['browser.js'],
+    start:
+      "tcbStart(tcbRun, { title: 'Tampere capture', note: 'Keep this tab in front until it finishes. Stop any time with the button or captureStop().' });",
+  });
+}
+
+export function copyToClipboard(file, text) {
   const quoted = file.replace(/'/g, "''");
   const ps = spawnSync(
     'powershell.exe',
@@ -86,6 +98,13 @@ function copyToClipboard(file, text) {
   if (ps.status === 0) return true;
   const clip = spawnSync('clip', { input: text, stdio: ['pipe', 'ignore', 'ignore'] });
   return clip.status === 0;
+}
+
+export function printPasteSteps(copied, file) {
+  console.log(copied ? 'The script is on your clipboard. Now:' : `Open ${file}, copy all of it, then:`);
+  console.log('  1. Open https://asunnot.oikotie.fi in Chrome or Edge.');
+  console.log('  2. Press F12 and choose the Console tab.');
+  console.log('  3. Paste and press Enter. (First time in Chrome: type "allow pasting" and press Enter, then paste.)');
 }
 
 function describePlan(state, config, now) {
@@ -161,10 +180,7 @@ function main() {
   console.log(`Built ${file} (${Math.round(script.length / 1024)} kB, ${Object.keys(state.known).length} known listings).`);
   console.log(describePlan(state, flat, now));
   console.log('');
-  console.log(copied ? 'The script is on your clipboard. Now:' : 'Open dist/capture.js, copy all of it, then:');
-  console.log('  1. Open https://asunnot.oikotie.fi in Chrome or Edge.');
-  console.log('  2. Press F12 and choose the Console tab.');
-  console.log('  3. Paste and press Enter. (First time in Chrome: type "allow pasting" and press Enter, then paste.)');
+  printPasteSteps(copied, 'dist/capture.js');
   console.log('  4. Keep the tab in front until the panel says Done. A file oikotie-<time>.json is downloaded.');
   console.log('  5. Run: npm run import');
 }

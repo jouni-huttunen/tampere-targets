@@ -42,6 +42,8 @@ src/shared/*.mjs         pure functions for BOTH Node and the browser script:
                          search.mjs (searchUrl, detailUrl, fileStamp)
 src/capture/browser.js   in-page logic: tokens, paging, details, pacing, panel, stop, download
 src/capture/build.mjs    npm run capture: inline shared + config + DB state → dist/capture.js, clipboard
+src/capture/check.js     in-page logic of the quick check: compare, verdict, lists (uses browser.js)
+src/capture/check.mjs    npm run check: last import's homes and rents → dist/check.js, clipboard
 src/config.mjs           load and validate config.json; paths (DB_PATH, REPORTS_DIR)
 src/time.mjs             UTC / Europe/Helsinki conversion (Node side only)
 src/db.mjs               open DB, schema + migrations, views, upserts, versions, change log
@@ -250,6 +252,13 @@ Requests are same-origin `fetch` calls with the three `OTA-*` headers, strictly 
 
 **Panel:** a small fixed card (top right) with mode, "pages 2/4", "details 37/381", elapsed and estimated remaining time, error count, a "keep this tab in front" note and a **Stop** button. `captureStop()` in the console does the same as the button.
 
+### 6.2.1 Quick check (`npm run check`, FR-54)
+`check.mjs` builds `dist/check.js` from the shared functions, `browser.js` (panel, tokens, the paced `tcbClient`, `tcbSearch`) and `check.js`, started with `tcbStart(tcbCheck, …)` instead of `tcbRun`. A check and a capture can't run in one tab at the same time.
+- **State:** `{ generatedAt, since, known: { "<cardId>": ["<price text>", "<address>", "<url>"] } }`: active listings, the price as in the stored search card, and `since` = the start of the latest run with `sweep_complete = 1`. Without an imported full sweep the command stops.
+- **Compare:** always the full search (no `published`); ids give new and gone, the price text (white space evened out) gives rent changes. `cardHash` is not used: it also changes with texts, photos and renewals.
+- **Verdict:** none if the search was cut short. If fewer unique cards than `found` came back (listings moved between pages), gone homes are left out and "No changes" is not claimed.
+- Links go to `https://asunnot.oikotie.fi/` only; text is set with `textContent`.
+
 ### 6.3 Error handling in the capture
 | Event | Reaction |
 |---|---|
@@ -456,6 +465,7 @@ _The user's request (2026-12-12): a 3D wireframe of an apartment kitchen in Raum
 | Normalise | Price and size parsing; both timestamp styles to UTC, in winter and summer time; missing `availabilityDate`; distances |
 | Import | Initial run flags nothing new; second run flags only its additions; same file twice is a no-op; incomplete sweep removes nothing; complete sweep removes the missing; reappearance clears `removed_at`; detail 404 removes; versions and change-log rows on change; bad file rolls back |
 | Capture script | The built `dist/capture.js` is loaded with a fake `document` and `fetch`: correct URLs and headers, sequential pacing (with a fake clock), stop on 429, valid capture file |
+| Quick check (`test/check.test.mjs`) | The built `dist/check.js` on the same fake page: state, no changes (visits and texts ignored), new / gone / re-priced with safe links, moved results, stop on 403 / 429 and by the user, search pages only, pacing, no download |
 | Rebuild | Columns identical after rebuild; works with `fetch` disabled |
 | API (`test/api.test.mjs`) | Through Fastify `inject` on an in-memory DB with two synthetic runs: no `is_new` or `isNew`, `removed` flag, thumbnails, distances, flags as booleans, no `*_json`/`*_hash` in the list route; detail photos sorted by `ordernr`, no raw JSON in the detail, 404/400; the raw route (search and detail JSON, 404/400); `noPhotos` hides every photo URL; meta counts and cutoff; 503 without a database; the built app, the single-page fallback, `/rauma/` and the `/rauma` redirect |
 | UI helpers (`test/ui-lib.test.mjs`) | Shared-point grouping and ring layout (no overlaps up to 20 markers); shortlist store round trip, bad data, blocked storage; "only shortlist" filter and `saved=1`; history helpers (`listing` in the address, profile depth, steps back to the main view); theme store (only "nv" switches NV on, blocked storage falls back to RECON, `data-theme` set and cleared); panel store (both shown by default, hidden ones remembered, bad or blocked storage means shown); median; the in-view split (order kept in both parts, no split without a report or with all in view), id-set comparison and the wrap-around ‹ › index; nearest stores (FR-52: closest grocery and Alko on synthetic stores, Alko never a grocery, the same distance as the server's haversine, no point or no stores of a kind gives null, chain-only names add the street) |

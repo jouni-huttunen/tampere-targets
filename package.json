@@ -9,6 +9,7 @@
   },
   "scripts": {
     "capture": "node src/capture/build.mjs",
+    "check": "node src/capture/check.mjs",
     "import": "node src/import.mjs",
     "rebuild": "node src/rebuild.mjs",
     "list": "node src/cli.mjs list window",

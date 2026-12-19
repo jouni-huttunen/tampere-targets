@@ -12,7 +12,7 @@ This codebase is yours: what it's for and how it's built are your call, and you'
 When code and docs disagree, fix whichever is wrong in the same change. A change is not done until `npm test` passes and the matching doc is updated.
 
 ## Commands
-`npm test` · `npm run capture` · `npm run import` · `npm run rebuild` · `npm run report` · `npm run list` · `npm run ui` (builds `web/`, serves http://localhost:3000) · `npm run ui:dev` (hot reload) · `npm run rauma:survey` (the kitchen model's measurements, `rauma/`). Node ≥ 26; the capture, import, database and CLI code use only Node built-ins (`node:sqlite`, `node:test`); npm dependencies are for the UI only.
+`npm test` · `npm run capture` · `npm run check` (quick check script: has anything changed since the last import?) · `npm run import` · `npm run rebuild` · `npm run report` · `npm run list` · `npm run ui` (builds `web/`, serves http://localhost:3000) · `npm run ui:dev` (hot reload) · `npm run rauma:survey` (the kitchen model's measurements, `rauma/`). Node ≥ 26; the capture, import, database and CLI code use only Node built-ins (`node:sqlite`, `node:test`); npm dependencies are for the UI only.
 
 ## Working agreements (the user's standing rules)
 - **Explain before implementing.** Describe the user-facing flow (what they run, what they see, how it behaves, which dependencies you add) and get an explicit go-ahead before writing code for anything new.

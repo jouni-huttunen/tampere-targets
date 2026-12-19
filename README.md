@@ -23,6 +23,8 @@ npm install
 
 **Capturing:** open asunnot.oikotie.fi in Chrome or Edge, press F12 and open the Console. The first time in a browser profile, type `allow pasting` and press Enter. Paste the script and press Enter, then keep that tab in front until it downloads `oikotie-<time>.json` (about one request a second, so a first full capture of about 400 listings takes 5–10 minutes; later runs fetch far less). Then run step 2.
 
+**Quick check:** `npm run check` copies a small script to the clipboard that you paste the same way. In a few seconds (search pages only) its panel says "No changes" since your last import, or lists the new, gone and re-priced homes with links. It saves nothing; run a capture to update. Move-in dates and texts are not compared.
+
 Filters are kept in the address bar, so any view can be bookmarked. Back closes a target profile (or goes to the target before it). The shortlist is saved in the browser only.
 
 **Keys:** D or → opens the next target, A or ← the previous one; Q (or N) toggles night vision; Esc closes whatever is on top (the profile, the parameters, an intel card, the field manual); F zooms to the open target (with none open, it fits the map to the targets); C fits the map to all targets; W or ↑ zooms in and S or ↓ out, centring the open target; E (or M) switches the base map. R and T hide or show the Mission parameters and the Target list for more map; so do the « » buttons in their title bars. The choice is remembered in the browser. Press H (or the keyboard button in the header) for the field manual: all keys on one card.
