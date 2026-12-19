@@ -13,7 +13,7 @@ export function testConfig(overrides = {}) {
       { zip: '33100', id: 154182 },
       { zip: '33200', id: 154198 },
     ],
-    filters: { cardType: 101, sizeMin: 40, priceMax: 1400 },
+    filters: { cardType: 101, sizeMin: 40, sizeMax: 80, priceMax: 1400 },
     places: [
       { key: 'centre', name: 'Keskustori', lat: 61.4978, lon: 23.761 },
       { key: 'station', name: 'Railway station', lat: 61.4983, lon: 23.7737 },

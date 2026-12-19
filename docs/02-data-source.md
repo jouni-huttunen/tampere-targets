@@ -26,6 +26,7 @@ Every API request needs three headers. Their values are in `<meta>` tags on any 
 GET /api/search?cardType=101
                &locations=<url-encoded JSON>
                &size[min]=40
+               &size[max]=80
                &price[max]=1400
                &limit=100
                &offset=<N>
@@ -37,7 +38,7 @@ GET /api/search?cardType=101
 |---|---|
 | `cardType=101` | Rentals |
 | `locations` | JSON array of `[<locationId>, <level>, "<label>"]`. A postal code is `[<zipId>,5,"<zip>"]`; several can go in one array. A city is `[[837,6,"Tampere"]]`. |
-| `size[min]`, `price[max]` | The only content filters this project sends |
+| `size[min]`, `size[max]`, `price[max]` | The only content filters this project sends. `size[max]` was added on 2026-12-20 and has no confirmed run yet |
 | `limit`, `offset` | Paging. `limit=100` works. |
 | `sortBy=published_sort_desc` | Newest (by bump time) first |
 | `published` | Optional age filter: `1` = under 1 day, `2` = under 2 days, `4` = under a week |

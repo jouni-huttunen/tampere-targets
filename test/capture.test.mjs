@@ -86,7 +86,7 @@ test('only the agreed filters are sent', async () => {
   const api = fakeOikotie(world(3));
   await runCaptureScript({ state: emptyState(), config: flatConfig(), fetch: api.fetch });
   const url = new URL(api.log.urls[0], 'https://asunnot.oikotie.fi');
-  assert.deepEqual([...url.searchParams.keys()].sort(), ['cardType', 'limit', 'locations', 'offset', 'price[max]', 'size[min]', 'sortBy']);
+  assert.deepEqual([...url.searchParams.keys()].sort(), ['cardType', 'limit', 'locations', 'offset', 'price[max]', 'size[max]', 'size[min]', 'sortBy']);
 });
 
 test('it refuses to run on another site', async () => {

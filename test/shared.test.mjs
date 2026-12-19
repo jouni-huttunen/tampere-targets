@@ -99,9 +99,10 @@ test('searchUrl sends only the agreed filters', () => {
   const cfg = flatConfig();
   const url = new URL(searchUrl(cfg, 200, null), 'https://asunnot.oikotie.fi');
   assert.equal(url.pathname, '/api/search');
-  assert.deepEqual([...url.searchParams.keys()].sort(), ['cardType', 'limit', 'locations', 'offset', 'price[max]', 'size[min]', 'sortBy']);
+  assert.deepEqual([...url.searchParams.keys()].sort(), ['cardType', 'limit', 'locations', 'offset', 'price[max]', 'size[max]', 'size[min]', 'sortBy']);
   assert.equal(url.searchParams.get('cardType'), '101');
   assert.equal(url.searchParams.get('size[min]'), '40');
+  assert.equal(url.searchParams.get('size[max]'), '80');
   assert.equal(url.searchParams.get('price[max]'), '1400');
   assert.equal(url.searchParams.get('offset'), '200');
   assert.deepEqual(JSON.parse(url.searchParams.get('locations')), [[154182, 5, '33100'], [154198, 5, '33200']]);

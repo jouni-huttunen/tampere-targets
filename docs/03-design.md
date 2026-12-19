@@ -107,7 +107,7 @@ data/ reports/ dist/ web/dist/ .env      git-ignored
 ```json
 {
   "areas": [ { "zip": "33100", "id": 154182, "lat": 61.491623, "lon": 23.783517 }, "… 17 in total" ],
-  "filters": { "cardType": 101, "sizeMin": 40, "priceMax": 1400 },
+  "filters": { "cardType": 101, "sizeMin": 40, "sizeMax": 80, "priceMax": 1400 },
   "places": [
     { "key": "centre",  "name": "Keskustori",              "lat": 61.4978, "lon": 23.7610 },
     { "key": "station", "name": "Tampere railway station", "lat": 61.4983, "lon": 23.7737 }
@@ -237,7 +237,7 @@ Groups 3–5 are taken from `state.known`, so they are refreshed even when an in
 - `known` holds active listings only; the third element is 1 when the listing is in `v_window`.
 - `lastRunStartedAt` is the latest run with `sweep_complete = 1`; `lastFullSweepAt` the latest such run with `mode = 'full'`.
 
-**Config:** areas as `[[id,5,"zip"]]`, `sizeMin`, `priceMax`, and the `capture` and `refresh` blocks.
+**Config:** areas as `[[id,5,"zip"]]`, `sizeMin`, `sizeMax`, `priceMax`, and the `capture` and `refresh` blocks.
 
 The file is copied to the clipboard with `Set-Clipboard` (falling back to `clip`). The command prints what the run will do ("full sweep, about 381 details, about 13 min") and the paste instructions.
 
@@ -278,7 +278,7 @@ Requests are same-origin `fetch` calls with the three `OTA-*` headers, strictly 
   "startedAt": "ISO", "finishedAt": "ISO", "mode": "full|incremental", "ageFilter": null,
   "planReason": "first run", "sweepComplete": true, "found": 381,
   "detailsDue": 381, "detailsPlanned": 381, "stoppedReason": null,
-  "config": { "areas": [], "sizeMin": 40, "priceMax": 1400 },
+  "config": { "areas": [], "sizeMin": 40, "sizeMax": 80, "priceMax": 1400 },
   "searchCards": [ { "fetchedAt": "ISO", "card": { } } ],
   "details": { "<cardId>": { "fetchedAt": "ISO", "status": 200, "json": { } } },
   "requests": [ { "at": "ISO", "url": "/api/…", "status": 200, "ms": 312 } ],
@@ -384,8 +384,8 @@ React + Vite. Components: `App`, `BootSequence`, `Header`, `Filters` (the missio
 | Filter | Default |
 |---|---|
 | Build year min–max (first, most prominent) | full range; listings without a year are included while the range is untouched |
-| Cost (rent) min–max | full range |
-| Area (size) min–max | from 40 m² (`DEFAULT_SIZE`, the same as the crawl floor; a listing without a size is hidden) |
+| Cost (rent) min–max | 650–1200 € (`DEFAULT_RENT`, the user's choice; the crawl goes to 1400 € and has no lower limit; a listing without a rent is hidden) |
+| Area (size) min–max | 45–80 m² (`DEFAULT_SIZE`, the user's choice; the crawl takes 40–80 m²; a listing without a size is hidden) |
 | Rooms min–max | full range |
 | Move-in chips (months, Later, Unknown) | all on except Later |
 | Financing chips (Free-market, Subsidised) | Free-market only |
@@ -476,7 +476,7 @@ _The user's request (2026-12-12): a 3D wireframe of an apartment kitchen in Raum
 | Deploy (`test/deploy.test.mjs`) | which files are gzipped and the `Content-Encoding` header; `.env` settings (placeholders, account format, missing `sig=`, expired token, dry run); blob URLs, content types, caching; List Blobs parsing with paging; the client against a fake `fetch`: PUT headers, DELETE 404 accepted and snapshots deleted along, 5xx retried, 403 explained without the token; bounded parallelism; upload order and stale blobs; `staticPath`; the static export from a synthetic DB (removed and new listings, the raw JSON in its own files and not in the details, robots.txt) |
 | Ground intel (`test/infra.test.mjs`) | Opening hours: day ranges and lists, both rule separators, 24/7, no day selector, later rules replacing days, `off`, split times, overnight spans, PH skipped, wrap-round ranges, unknown syntax → null; open now and the status line (closing time is closed, over a closed day, past midnight, 24/7, never); week rows; the Helsinki clock in winter and summer time. GTFS CSV quoting; the ZIP reader on a generated archive; stops from a synthetic GTFS zip (tram/bus from route types, a stop served by both counts as tram, unserved and out-of-box stops dropped); chain filter by brand or name (R-kioski, Tokmanni, K-Rauta out); Alko only as `shop=alcohol` and no other alcohol shop; store names with the branch; Overpass nodes and ways; the search box margin, one-record-per-line file, summary |
 | Applied (`test/applied.test.mjs`) | `web/src/lib/applied.js`: the store (round trip, bad data, blocked storage), marking and taking off, the Helsinki day; marks only on starred homes; withdrawn and pruned homes kept only when applied to, also in the counts; `applied=1` |
-| UI logic (`test/filters.test.mjs`) | `web/src/lib/filters.js` and `format.js`: defaults (Later off, area from 40 m², unknown years, removed), both ends of every range, move-in chips, postal codes, an old `new=1` ignored, top floor only, floor text, sorting with unknowns last, URL round trip and bad URL values, bounds snapping, formatting |
+| UI logic (`test/filters.test.mjs`) | `web/src/lib/filters.js` and `format.js`: defaults (Later off, area 45–80 m², rent 650–1200 €, unknown years, removed), both ends of every range, move-in chips, postal codes, an old `new=1` ignored, top floor only, floor text, sorting with unknowns last, URL round trip and bad URL values, bounds snapping, formatting |
 | Housing form (`test/housing.test.mjs`) | `web/src/lib/housing.js` and `housingTypes` in `server/app.mjs`: financing (Arava 3 is subsidised, anything else free-market), type overlap, counts without removed listings, defaults (only free-market, no type filter), both chip rows in the filter, the `financeoff` / `type` URL keys with bad values, reading `aiHabitationRentTypes` from the detail JSON |
 | Listing text (`test/richtext.test.mjs`) | `web/src/lib/richtext.js`: plain paragraphs and line breaks, empty input, HTML paragraphs, breaks and bold, HTML mixed with newlines (no double gaps), other tags dropped with their words, lists, unbalanced bold, script and links only as text, entities |
 | Move-in month (`test/movein.test.mjs`) | `web/src/lib/movein.js`: the date field first, past dates to the fetch month, "heti" spellings, ISO and Finnish dates, dates without a year, Finnish month names, the first date in a range, unusable texts, the Helsinki month of the fetch time; buckets and chips (months without gaps, Later, Unknown, counts without removed listings) |

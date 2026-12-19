@@ -6,6 +6,7 @@ export function searchUrl(cfg, offset, ageFilter) {
     'cardType=' + cfg.cardType,
     'locations=' + encodeURIComponent(JSON.stringify(cfg.areas)),
     'size[min]=' + cfg.sizeMin,
+    'size[max]=' + cfg.sizeMax,
     'price[max]=' + cfg.priceMax,
     'limit=' + cfg.pageSize,
     'offset=' + offset,

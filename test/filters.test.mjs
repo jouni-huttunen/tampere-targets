@@ -39,15 +39,28 @@ const rows = [
 ];
 const ids = (list) => list.map((l) => l.card_id);
 
-test('defaults: area starts at 40 m²; pulling the slider to its bottom bound brings the small flats in', () => {
+test('defaults: area starts at 45–80 m²; pulling the slider to its bottom bound brings the small flats in', () => {
   const d = defaultFilters(meta);
-  assert.deepEqual(d.size, [40, null]);
+  assert.deepEqual(d.size, [45, 80]);
+  assert.deepEqual(ids(applyFilters([row(1, { size_m2: 45 }), row(2, { size_m2: 44.5 }), row(3, { size_m2: 80 }), row(4, { size_m2: 80.5 })], d)).sort(), [1, 3]);
   assert.ok(!ids(applyFilters(rows, d)).includes(7));
   const open = normalizeRange([20, null], [20, 80]);
   assert.ok(ids(applyFilters(rows, { ...d, size: open })).includes(7));
   assert.equal(new URLSearchParams(toQuery({ ...d, size: open }, d)).get('size'), '..');
   assert.deepEqual(fromQuery('?size=..', d).size, [null, null]);
   assert.equal(toQuery(d, d), '');
+});
+
+test('defaults: rent is 650–1200 €; pulling the slider to its bounds brings the other homes in', () => {
+  const d = defaultFilters(meta);
+  assert.deepEqual(d.rent, [650, 1200]);
+  const homes = [row(1, { rent_eur: 1200 }), row(2, { rent_eur: 1201 }), row(3, { rent_eur: 650 }), row(4, { rent_eur: 649 })];
+  assert.deepEqual(ids(applyFilters(homes, d)).sort(), [1, 3]);
+  const open = normalizeRange([250, 1400], [250, 1400]);
+  assert.deepEqual(ids(applyFilters(homes, { ...d, rent: open })).sort(), [1, 2, 3, 4]);
+  assert.equal(toQuery({ ...d, rent: open }, d), 'rent=..');
+  assert.deepEqual(fromQuery('?rent=..', d).rent, [null, null]);
+  assert.equal(activeFilterCount({ ...d, rent: open }, d), 1);
 });
 
 test('defaults: Later is off, unknown move-in and unknown years stay in, removed hidden', () => {

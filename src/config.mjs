@@ -23,9 +23,10 @@ export function validateConfig(config) {
     if (a.lat != null && (!Number.isFinite(a.lat) || !Number.isFinite(a.lon))) fail(`area ${a.zip}: "lat"/"lon" must be numbers`);
   }
   const f = config.filters || {};
-  for (const key of ['cardType', 'sizeMin', 'priceMax']) {
+  for (const key of ['cardType', 'sizeMin', 'sizeMax', 'priceMax']) {
     if (!Number.isFinite(f[key])) fail(`filters.${key} must be a number`);
   }
+  if (f.sizeMax < f.sizeMin) fail('filters.sizeMax must not be below filters.sizeMin');
   if (!Array.isArray(config.places)) fail('"places" must be a list');
   const keys = new Set();
   for (const p of config.places) {
@@ -54,6 +55,7 @@ export function captureConfig(config, overrides = {}) {
   return {
     cardType: config.filters.cardType,
     sizeMin: config.filters.sizeMin,
+    sizeMax: config.filters.sizeMax,
     priceMax: config.filters.priceMax,
     areas: config.areas.map((a) => [a.id, 5, String(a.zip)]),
     delayMs: config.capture.delayMs,

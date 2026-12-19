@@ -160,7 +160,7 @@ test('rent per m²: value, missing data, sort cheapest first with unknowns last,
 
 test('"only shortlist" filter and its URL key', () => {
   const d = defaultFilters({ windowCutoff: '2027-02-01' });
-  const rows = [1, 2, 3].map((id) => ({ card_id: id, size_m2: 50, available_date: null, zip: '33100', removed: false }));
+  const rows = [1, 2, 3].map((id) => ({ card_id: id, rent_eur: 1000, size_m2: 50, available_date: null, zip: '33100', removed: false }));
   const f = { ...d, onlySaved: true };
   assert.deepEqual(applyFilters(rows, f, new Set([2])).map((r) => r.card_id), [2]);
   assert.deepEqual(applyFilters(rows, f, null), []);

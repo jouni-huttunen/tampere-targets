@@ -33,7 +33,7 @@ The guiding idea: **fetch broadly once, filter locally forever.** Only size and 
 | Parameter | Value |
 |---|---|
 | Listing type | Rentals (`cardType=101`) |
-| Size | ≥ 40 m² |
+| Size | 40–80 m² |
 | Rent | ≤ 1400 €/month |
 | Area | 17 Tampere postal codes within about 5 km of Keskustori (list in [02-data-source.md §7](02-data-source.md#7-postal-codes-and-location-ids)) |
 | Default window | Available date is unknown or before 2027-02-01 |
@@ -88,7 +88,7 @@ Each requirement has at least one acceptance criterion in Given / When / Then fo
 - *Given* the script is pasted on a page that is not `asunnot.oikotie.fi`, *when* it starts, *then* it makes no request and shows a clear message.
 - *Given* a capture is already running in the tab, *when* the script is pasted again, *then* the second copy does nothing.
 
-**FR-03 Crawl scope.** Searches use only the 17 postal codes, `size[min]=40` and `price[max]=1400`. No other content filter is ever sent.
+**FR-03 Crawl scope.** Searches use only the 17 postal codes, `size[min]=40`, `size[max]=80` (the user's choice, 2026-12-20) and `price[max]=1400`. No other content filter is ever sent.
 - *Given* any run, *when* its request log is inspected, *then* every search URL carries exactly these filters (plus paging, sorting and, in incremental mode, `published`).
 
 **FR-04 Run planning.** The script chooses between a full sweep and an incremental search:
@@ -175,6 +175,7 @@ Each requirement has at least one acceptance criterion in Given / When / Then fo
 
 **FR-30 Filters ("mission parameters").** Every numeric filter is a min–max range with a dual-handle slider and number inputs, bounded by the data: build year (first and most prominent), rent, size and rooms. Move-in is a row of chips (FR-48), and so are financing and housing type (FR-49). Plus postal codes (multi-select), "only shortlist" and "top floor only" (the listing's floor equals the building's floor count, so nobody lives above; a 1- or 2-storey building counts, the user's choice; listings without a known floor count drop out while it is on). Withdrawn (removed) listings are never shown and not mentioned anywhere: they simply leave the list and the map (the user's choice; there is no "hide removed" switch). The one exception is a home applied to (FR-55). In a wide window (≥ 1360 px) all filters sit in a panel on the left that is always open, so they are fast to set (layout: filters | map | list); narrower windows open the same panel from a header button. Reset clears all. The filter state lives in the URL. The build-year slider is stepped in decades (the user's choice): its handles snap to decades from 1960 (everything older is one step), every step has the same width, and the upper handle at a decade means "up to the year before" ('90 → '10 is 1990–2009); the typed fields still take any year. There is no "unknown" stop.
 - *Given* the build-year handles are dragged to '90 and '10, *then* the fields read 1990 and 2009 and the URL holds `year=1990..2009`.
+- *Given* a fresh address, *then* Cost / month is 650–1,200 € and Area is 45–80 m² (the user's choices); homes below 650 €, up to the crawl's 1,400 € or down to its 40 m² show only after the slider is pulled out (`rent=..`, `size=..` in the URL); Clear params returns to 650–1,200 € and 45–80 m².
 - *Given* "Top floor only" is switched on, *then* only listings like 5 / 5 or 2 / 2 show, a listing with floor 3 and no known floor count is hidden, the URL holds `top=1`, and the switch shows how many listings are on a top floor.
 - *Given* build year is set to 2010–2026, *when* the filter applies, *then* the list and the markers shrink together and the URL changes; reloading the URL restores the same view.
 

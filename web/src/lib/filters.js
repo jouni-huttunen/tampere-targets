@@ -25,9 +25,13 @@ export const SORTS = [
 
 const OPEN = [null, null];
 
-// Area starts at 40 m², the same as the crawl floor (config.json sizeMin). Older databases
-// may still hold smaller flats; they show when the slider is pulled down.
-export const DEFAULT_SIZE = [40, null];
+// Area starts at 45–80 m² (the user's choice, 2026-12-20). The crawl takes 40–80 m² (config.json
+// sizeMin, sizeMax), so the homes of 40–45 m² show when the slider is pulled down.
+export const DEFAULT_SIZE = [45, 80];
+
+// Rent starts at 650–1200 € (the user's choices, 2026-12-20 and -19); the crawl goes up to 1400 €
+// (config.json priceMax) with no floor, so the other homes show when the slider is pulled out.
+export const DEFAULT_RENT = [650, 1200];
 
 // Move-in chips that are off: month keys ("2026-12"), "later" or "unknown" (lib/movein.js).
 // Stored as the chips switched off, so months that appear with new data start switched on.
@@ -41,7 +45,7 @@ const FINANCE_KEYS = FINANCING.map((f) => f.key);
 export function defaultFilters() {
   return {
     year: OPEN,
-    rent: OPEN,
+    rent: DEFAULT_RENT,
     size: DEFAULT_SIZE,
     rooms: OPEN,
     moveOff: DEFAULT_MOVE_OFF,

@@ -12,8 +12,9 @@
 - Target profile: every distance is grouped at the bottom of the facts (Range to Keskustori, Range to railway station, then the nearest grocery and Alko).
 
 **Changed**
+- Mission parameters: Cost / month starts at 650–1,200 € (`DEFAULT_RENT`) and Area at 45–80 m² (`DEFAULT_SIZE`, was 40 and up); pull the sliders out to see homes below 650 €, up to 1,400 € or from 40 m².
 - Target list: the order select has a row of its own under the Priority and Applied chips (on a phone held sideways all share one row, the chips showing only their mark and count).
-- Crawl scope: searches ask for homes from 40 m² up again (`size[min]=40`, was 20), the same as the UI's default Area floor. About 400 listings instead of 700, so a first run fits within `maxDetails` (600).
+- Crawl scope: searches ask for homes from 40 m² up again (`size[min]=40`, was 20) and at most 80 m² (`size[max]=80`, new; `filters.sizeMax` in config.json). About 400 listings instead of 700, so a first run fits within `maxDetails` (600).
 
 **Fixed**
 - Deploy: old files on the hosted site are deleted even when Azure keeps snapshots of them (a plain delete failed with 409 SnapshotsPresent and stopped the clean-up).

@@ -235,7 +235,7 @@ async function tcbRun(panel, tokens) {
     detailsDue: 0,
     detailsPlanned: 0,
     stoppedReason: null,
-    config: { areas: CONFIG.areas, sizeMin: CONFIG.sizeMin, priceMax: CONFIG.priceMax },
+    config: { areas: CONFIG.areas, sizeMin: CONFIG.sizeMin, sizeMax: CONFIG.sizeMax, priceMax: CONFIG.priceMax },
     searchCards: [],
     details: {},
     requests: client.requests,
