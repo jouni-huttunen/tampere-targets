@@ -178,6 +178,11 @@ export function buildApp({ db, config, noPhotos = false, staticDir = null, logge
   const hasDist = staticDir && existsSync(path.join(staticDir, 'index.html'));
   if (hasDist) {
     app.register(fastifyStatic, { root: staticDir, index: 'index.html' });
+    // The Rauma kitchen model is a page of its own (/rauma/); without the slash the app would answer.
+    app.get('/rauma', async (req, reply) => {
+      const query = req.url.indexOf('?');
+      return reply.redirect(`/rauma/${query < 0 ? '' : req.url.slice(query)}`, 301);
+    });
     // Single-page app: unknown non-API GETs get index.html.
     app.setNotFoundHandler((req, reply) => {
       if (req.method === 'GET' && !req.url.startsWith('/api/')) return reply.sendFile('index.html');

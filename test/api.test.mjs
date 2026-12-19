@@ -1,7 +1,7 @@
 // API row shaping for the local UI (server/app.mjs), against an in-memory database
 // filled with SYNTHETIC captures. Uses Fastify's inject: no network, no port.
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
@@ -152,6 +152,15 @@ test('static files: the built app, single-page fallback, and a hint when not bui
     assert.match(deep.body, /Tampere Targets/);
     assert.equal((await app.inject({ method: 'GET', url: '/api/unknown' })).statusCode, 404);
     assert.equal((await app.inject({ method: 'POST', url: '/api/listings' })).statusCode, 404, 'no write routes');
+    // The kitchen model is a page of its own: /rauma/ serves it, /rauma redirects there.
+    mkdirSync(path.join(dir, 'rauma'));
+    writeFileSync(path.join(dir, 'rauma', 'index.html'), '<!doctype html><title>Rauma · Kitchen</title>');
+    const model = await app.inject({ method: 'GET', url: '/rauma/' });
+    assert.equal(model.statusCode, 200);
+    assert.match(model.body, /Rauma/);
+    const bareModel = await app.inject({ method: 'GET', url: '/rauma?x=1' });
+    assert.equal(bareModel.statusCode, 301);
+    assert.equal(bareModel.headers.location, '/rauma/?x=1');
     await app.close();
     const bare = buildApp({ db, config, staticDir: path.join(dir, 'missing') });
     const hint = await bare.inject({ method: 'GET', url: '/' });

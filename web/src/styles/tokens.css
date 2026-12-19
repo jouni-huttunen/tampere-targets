@@ -146,6 +146,69 @@
   --labels-night: brightness(1.3) sepia(0.5) hue-rotate(160deg) saturate(2);
   --labels-sat: brightness(1.1);
 
+  /* The Rauma kitchen model (web/rauma): three.js reads these at runtime, so the wireframe
+     follows the theme (cyan in RECON, phosphor green in NV). */
+  --model-bg: var(--c-navy-900);
+  --model-floor: var(--c-navy-850);
+  --model-fill: var(--c-navy-800);
+  --model-wall: var(--c-navy-700);
+  --model-grid: var(--c-steel-400);
+  --model-structure: var(--c-blue-300);
+  --model-cabinet: var(--c-cyan-400);
+  --model-appliance: var(--c-cyan-200);
+  --model-furniture: var(--c-white-200);
+  --model-fixture: var(--c-blue-400);
+  --model-light: var(--c-amber-400);
+  --model-reference: var(--c-amber-200);
+  --model-select: var(--c-amber-400);
+  --model-dim: var(--c-white-200);
+  --model-scan: var(--c-cyan-200);
+
+  /* The kitchen model's Real view (web/rauma/looks.js): the kitchen's own colours, matched by eye
+     to the photos. They are the room's, not the theme's, so NV leaves them alone. */
+  --real-front: #ebe7e0;
+  --real-paint: #eeede8;
+  --real-handle: #1c1c1d;
+  --real-worktop: #1a1b1d;
+  --real-worktop-fleck: #44464b;
+  --real-glass: #0c0e11;
+  --real-display: #ff9a4a;
+  --real-steel: #b6babe;
+  --real-steel-dark: #5e6267;
+  --real-black: #19191a;
+  --real-plinth: #2a2a2b;
+  --real-splash: #f4f4f2;
+  --real-wall: #eeece6;
+  --real-wall-stripe: #dad7cf;
+  --real-ceiling: #f2f1ed;
+  --real-cut: #4b535d;
+  --real-floor: #c2baad;
+  --real-floor-grain: #8f8677;
+  --real-night: #0b1524;
+  --real-frame: #f4f3f0;
+  --real-blind: #f1efe9;
+  --real-check: #151515;
+  --real-check-line: #ecebe6;
+  --real-rug-dark: #1f1f1f;
+  --real-rug-light: #cdc8be;
+  --real-birch: #dcbf92;
+  --real-birch-grain: #b88f5e;
+  --real-webbing: #151515;
+  --real-webbing-sheen: #3c3c3c;
+  --real-tabletop: #f3f2ee;
+  --real-paper: #f8f7f3;
+  --real-chandelier: #f3f1eb;
+  --real-crystal: #e6eef4;
+  --real-candle: #f5f1e6;
+  --real-flame: #ffc46b;
+  --real-led: #eef3ff;
+  --real-can: #c9c4b2;
+  --real-hob-ring: #575b60;
+  --real-light-lamp: #ffd7a3;
+  --real-light-led: #e9efff;
+  --real-light-sky: #e8e1d4;
+  --real-light-ground: #3a332c;
+
   /* Type */
   --font-sans: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-display: 'Rajdhani', 'Barlow', system-ui, sans-serif;

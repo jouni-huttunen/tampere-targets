@@ -1,0 +1,199 @@
+{
+  "_about": "Inputs to rauma/survey.mjs: pixel coordinates read from the photos (rauma/photos/, zoomed with rauma/tools/crop.ps1 and montage.ps1) and the assumptions that fill the gaps. Pixels are [u, v] = [x from the left, y from the top] in the full-size photo. Lengths in cm. Change a value, run `npm run rauma:survey`, and copy the results you trust into web/rauma/model.js.",
+
+  "can": {
+    "_note": "A. Le Coq 0.33 l. Every 33 cl and 50 cl can is 66 mm across, so only the diameter is used for scale.",
+    "diameter": 6.6,
+    "height": 11.5
+  },
+
+  "doorway": {
+    "_note": "P12: from the doorway at 1x, portrait, the can on the worktop by the oven. Camera frame: X forward (towards the sink and oven wall), Y to the right (towards the fridge wall), Z up from the floor; the camera is at X = 0, Y = 0.",
+    "photo": "P12",
+    "size": [1659, 2212],
+    "focalPx": 1520,
+    "_focalPx": "S24+ main camera at this crop: an 85° diagonal field of view gives about 1509 px, the 24 mm equivalent about 1533. The table rectangle in P5 comes out square (90.0°) at 1520.",
+    "vanishingPoint": [840, 930],
+    "_vanishingPoint": "Where the rug's long edges and the drawer run's worktop edge meet: it sets the pitch (6.6° down) and yaw (0.4°). Moving v by ±15 px changes the worktop height by under 1 cm.",
+
+    "worktopFrontV": 1129,
+    "_worktopFrontV": "Top arris of the sink run's worktop front, read at u 450 to 890.",
+    "worktopBackV": 1083,
+    "_worktopBackV": "Where the worktop meets the backsplash on the sink and oven wall.",
+    "floorUnderPlinthV": 1598,
+    "_floorUnderPlinthV": "Where the plinth under the oven meets the floor.",
+    "canWidthPx": 35.4,
+    "canCentreU": 872.2,
+    "canBaseV": 1125,
+
+    "gapRowV": 1152,
+    "_gapRowV": "The row just under the worktop where the unit gaps are read.",
+    "gaps": {
+      "ovenLeft": 454,
+      "ovenRight": 792.5,
+      "narrowRight": 958.5
+    },
+    "_gaps": "u of the gaps between the oven, the narrow cabinet and the corner, on the door-front plane.",
+
+    "drawerRunWorktopEdge": [[1018, 1200], [1085, 1300]],
+    "_drawerRunWorktopEdge": "Two points on the worktop front of the fridge wall's drawer run (seen side-on, to the right).",
+
+    "onDrawerRunFronts": {
+      "_note": "Points on the door-front plane of the fridge wall's units: the survey gives X (along the run) and Z (height).",
+      "fillerEast": [968, 1265],
+      "drawerEast": [981, 1265],
+      "drawerEdge": [983, 1400],
+      "handle1East": [1021.5, 1265],
+      "handle1West": [1047.2, 1309],
+      "handle2East": [1021.2, 1371],
+      "handle2West": [1047, 1425],
+      "handle3East": [1021.7, 1575],
+      "fridgeEast": [1127.5, 1250],
+      "fridgeWest": [1405, 1450],
+      "fridgeWestTop": [1412.7, 1140],
+      "fridgeWestBottom": [1386.9, 1940],
+      "fridgeDoorSplit1": [1171.1, 1469.8],
+      "fridgeDoorSplit2": [1202.2, 1518.7],
+      "fridgeDoorSplit3": [1334.7, 1720.9],
+      "fridgeDoorSplit4": [1391.3, 1799.8],
+      "fridgeHandleUpperTop": [1100, 1365],
+      "fridgeHandleUpperBottom": [1190, 1460],
+      "fridgeHandleLowerTop": [1095, 1440],
+      "fridgeHandleLowerBottom": [1190, 1550]
+    },
+
+    "onFloor": {
+      "_note": "Points on the floor (Z = 0): the rug's corners. The near corners are where the rug leaves the bottom of the photo.",
+      "rugFarLeft": [480, 1640],
+      "rugFarRight": [939, 1642],
+      "rugNearLeft": [212, 2170],
+      "rugNearRight": [1011, 2170]
+    },
+
+    "onPlaneX": {
+      "_note": "Points on an upright plane at a given X (camera frame): [u, v, X]. 297 is the wall cabinets' door fronts, 332 the sink and oven wall.",
+      "wallCabinetBottom": [300, 870, 297],
+      "wallCabinetTop": [300, 472, 297],
+      "crownAtWall": [220, 383, 332],
+      "soffitBoxEdge": [546, 356, 332],
+      "worktopBackAtWall": [600, 1083, 332]
+    }
+  },
+
+  "sinkRun": {
+    "_note": "P10: from the table, facing the sink and oven wall. A 1-D perspective fit maps u along one straight edge to distance along the run, so it needs no focal length and works for the 0.6x lens too. Distances (z) from the window wall. Known points: gaps between units read on the door fronts, with the unit widths the fit confirms (residuals under 0.6 cm).",
+    "photo": "P10",
+    "base": {
+      "known": [[613.5, 0], [969.4, 70], [1269.4, 130], [1565.6, 190], [1850.8, 250], [1997.2, 280]],
+      "_known": "Window-wall end of the drawer unit, then the gaps drawers|sink cabinet, sink cabinet|dishwasher, dishwasher|oven, oven|narrow cabinet, narrow cabinet|corner.",
+      "query": {
+        "worktopEnd": 610.4,
+        "coffeeMakerLeft": 680,
+        "coffeeMakerRight": 850,
+        "sinkLeft": 990,
+        "tap": 1112,
+        "sinkRight": 1240,
+        "hobLeft": 1458,
+        "hobRight": 1847
+      }
+    },
+    "wall": {
+      "known": [[979, 70], [1254, 130], [1525, 190], [1796, 250]],
+      "_known": "Wall cabinets: the gaps between cabinets 1|2, 2|3, 3|4, 4|5, in line with the units' gaps below. (The window end, u 664, was a known point at z 0 until P16-P18 showed a gap there: the wall cabinets stop short of the window wall.)",
+      "query": {
+        "cabinet1Start": 705,
+        "gapMouth": 661,
+        "cabinet5End": 2021,
+        "hoodLeft": 1514,
+        "hoodRight": 1819
+      },
+      "_query": "Read on the line along the cabinets' bottoms (near row 660; the window-end edges lean about 2 px per 100 rows, the gaps don't). cabinet1Start: the first cabinet's door edge, where the gap begins. gapMouth: where the shade inside the gap starts on the window wall, at the fronts' plane: it lands on the window wall (z about 0), as the worktop's end does."
+    }
+  },
+
+  "table": {
+    "_note": "P5: the table from above, the can on it. A rectangle seen in perspective with a known focal length gives its shape (length over width), the corner angle as a check, and the camera's pose; the can gives the scale. Table frame: w across the table (from the doorway side), l along it towards the window, h up from the top.",
+    "photo": "P5",
+    "size": [2212, 1659],
+    "focalPx": 1520,
+    "corners": {
+      "nearLeft": [568, 1267.3],
+      "nearRight": [1909.5, 1264.8],
+      "farLeft": [866, 483],
+      "farRight": [1490, 476]
+    },
+    "canWidthPx": 73,
+    "_canWidthPx": "Across the can's body at mid-height (u 1208 to 1281, v about 805).",
+    "canMidHeight": [1245, 805],
+    "canBase": [1246, 858],
+    "widthUsed": 86,
+    "_widthUsed": "The width the model uses; the survey also works the width out from the can.",
+    "points": {
+      "_note": "[u, v, height above the table top] intersected with that level.",
+      "blindBottomLeft": [733, 238, 27],
+      "blindBottomRight": [1860, 238, 27]
+    }
+  },
+
+  "top": {
+    "_note": "Method 4, the top of the room: P14 (from just above the fridge wall's units, looking square-on at the sink and oven wall), P15 (along the top of the sink wall's cabinets, the duct boxing's side square-on) and P13 (along the fridge wall's tops to the doorway wall, square-on). All three 2212 x 1659 at 1x. Edges were found with rauma/tools/profile.ps1 (brightness steps along a row or column band) and checked in crops.",
+    "sinkWallX": 323,
+    "_sinkWallX": "The sink and oven wall in the model (P12 measures the room 323.2 wide). The wall cabinets' fronts are wallCabinetDepth in front of it, the worktop's front edge worktopDepth.",
+    "p14": {
+      "size": [2212, 1659],
+      "gaps": [
+        { "z": 130, "at": [[296.3, 880], [284.3, 1190]] },
+        { "z": 190, "at": [[629.0, 880], [617.0, 1190]] },
+        { "z": 250, "at": [[958.7, 880], [947.0, 1190]] }
+      ],
+      "_gaps": "The dark gaps between the wall cabinets 2|3, 3|4 (over the hood) and 4|5, read across a 10-row band just under the tops and just over the bottoms. z as in the model (P10's 60 cm units).",
+      "cabinetTop": [[120, 837], [460, 846.5], [800, 856], [900, 859]],
+      "_cabinetTop": "Where the shadow line over the doors ends and the doors begin, down 40-px column bands. It falls about 2.9 px per 100 to the right: the photo is rolled about 1.7°.",
+      "cabinetBottom": [[120, 1227.5], [460, 1237.5]],
+      "_cabinetBottom": "The doors' bottom edge against the lit backsplash (wall cabinets 2 and 3; 4 has the hood under it).",
+      "worktopBack": [[350, 1416.5], [500, 1419.5], [1020, 1437.5]],
+      "worktopFront": [[350, 1564.5], [500, 1569], [1020, 1584.5]],
+      "_worktop": "The black worktop: where it meets the lit backsplash, and its top front arris (its edge below is the darkest band). Their ratio places the camera, and the worktop height (P12) its height.",
+      "ceilingAtWall": [[675, 700], [1125, 713]],
+      "crownBottom": [[675, 715], [1125, 730]],
+      "_crown": "The crown moulding along the sink wall, either side of the boxing: where the ceiling's brightness starts to fall, and where the moulding meets the wall.",
+      "boxNorthEdge": [[750.3, 760]],
+      "boxSouthEdge": [[1054.2, 760], [1052.3, 835]],
+      "_box": "The duct boxing's front edges (its north edge lower down is behind the can). The boxing's bottom sits at row 857, between the cabinets' front edge (859) and the wall (855): too close to place its depth, which comes from P15."
+    },
+    "p15": {
+      "sideWidthPx": [[914, 1036.5], [919, 1041.5]],
+      "_sideWidthPx": "The boxing's north side, from the wall to its front corner, at rows 800 and 865.",
+      "capTopV": 698.5,
+      "capBottomV": 720,
+      "boxBottomV": 896.5,
+      "_rows": "Down the side at u 960-980: the cap moulding's top (the ceiling), its bottom, and the boxing's foot on the cabinet tops. The whole boxing, cap to foot, is the ceiling minus the cabinets' top, which scales the side."
+    },
+    "p13": {
+      "casingTop": [[1690, 844.5], [2090, 835.5]],
+      "openingTop": [[1690, 878], [2090, 869.5]],
+      "_casing": "The door casing's top over the doorway and the top of the opening (where it goes dark), at two columns: they rise 2.25 px per 100 to the right (roll), which levels the other rows.",
+      "ceiling": [1355, 658],
+      "crownBottom": [1355, 675],
+      "tallTopAtWall": [1355, 847],
+      "_rows": "Above the fridge, on the doorway wall: the crown's top (the ceiling) and bottom, and where the tall units' tops meet the wall (a faint line). In P13 the wall cabinets' top front edge runs into the fridge's top at the same row, and in P15 the fridge's top runs on in line with them: the tall units are as tall as the wall cabinets' tops."
+    }
+  },
+
+  "assumed": {
+    "_note": "Not measured. Each is a typical size that fits the photos; measure with a tape and change it here and in web/rauma/model.js.",
+    "worktopDepth": 62,
+    "doorFrontSetBack": 2,
+    "_doorFrontSetBack": "Door fronts sit this far behind the worktop's front edge.",
+    "plinthRecess": 6,
+    "canFromWorktopEdge": 8.3,
+    "_canFromWorktopEdge": "The can's axis from the worktop's front edge in P12 (5 cm plus its radius).",
+    "canSideOffset": 0.5,
+    "tallCabinetWidth": 60,
+    "_tallCabinetWidth": "The tall cabinet between the doorway and the fridge; with it, the fridge's west edge places the doorway wall.",
+    "southUnitFrontZ": 282,
+    "_southUnitFrontZ": "The fridge wall's unit fronts in the model (342 minus 60 deep): ties the P12 camera frame to the model's z.",
+    "wallCabinetDepth": 35,
+    "doorwayWidth": 90
+  }
+}

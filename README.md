@@ -40,6 +40,12 @@ One-time setup in the Azure Portal:
 
 Then `npm run deploy` after each import. `npm run deploy -- --dry-run` builds into `dist/site` without uploading. The site has no sign-in, so keep the URL to yourself; it is kept out of search engines.
 
+## Kitchen model
+
+A 3D wireframe of the Rauma kitchen, measured from photos: http://localhost:3000/rauma/ while `npm run ui` runs, and `/rauma/` on the hosted copy. It is not linked from the app. It opens on 3D; 3D, Cooking and Top turn with a drag, zoom with pinch or scroll and pan with two fingers. Dining sits at the table, on the chair nearest the doorway: drag (or use the arrow keys) to look around. Tap a unit for its size; keys 1–4 switch views, D, L, X and W toggle dimensions, labels, X-ray and the wireframe (the model is drawn with its surfaces unless Wireframe is on).
+
+Its photos, measurements and calculations are in [rauma/](rauma/README.md) (the photos stay on this PC, git-ignored). `npm run rauma:survey` reruns the calculations and shows where the model differs from them.
+
 ## Other commands
 
 | Command | Does |

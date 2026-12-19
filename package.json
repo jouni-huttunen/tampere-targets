@@ -18,7 +18,8 @@
     "ui": "vite build --config web/vite.config.mjs && node server/index.mjs",
     "ui:build": "vite build --config web/vite.config.mjs",
     "ui:dev": "node server/dev.mjs",
-    "deploy": "node deploy/index.mjs"
+    "deploy": "node deploy/index.mjs",
+    "rauma:survey": "node rauma/survey.mjs"
   },
   "dependencies": {
     "@fastify/static": "10.1.10",
@@ -33,6 +34,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-leaflet": "5.0.0",
+    "three": "0.187.0",
     "vite": "8.3.7"
   }
 }

@@ -11,6 +11,8 @@ reports/
 *.db-wal
 *.db-shm
 oikotie-*.json
+# Photos of the user's home behind the kitchen model (rauma/README.md)
+rauma/photos/
 
 # Machine-local Claude Code settings
 .claude/settings.local.json

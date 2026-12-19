@@ -1,0 +1,112 @@
+RAUMA KITCHEN SURVEY
+can Ø 6.6 cm · all lengths in cm
+
+1. Doorway camera (P12, 1x, F = 1520 px)
+   camera 126.7 high, pitched 6.6° down, turned 0.4° right
+   residuals (px): -4.5 / 5.5 / 1.5 / -0.0  (worktop front, back, can width ×3, floor)
+   worktop height 92.2, its front edge 269.6 ahead, sink wall at 331.6
+   oven 61.0 wide, narrow cabinet 30.0, corner (narrow cabinet to fridge wall) 62.1
+   fridge wall's run: worktop edge Y 25.3, fronts 27.3, wall 87.3
+   doorway wall at X 8.3 (fridge's west edge minus 60) -> room width 323.2
+   camera in the model: x -8.3, y 126.7, z 254.7
+   on the fridge wall's fronts (model x, height):
+     fillerEast                 x  265.0  h   65.7
+     drawerEast                 x  243.1  h   70.6
+     drawerEdge                 x  237.6  h   48.9
+     handle1East                x  192.7  h   81.8
+     handle1West                x  169.4  h   81.7
+     handle2East                x  191.4  h   67.5
+     handle2West                x  168.1  h   67.8
+     handle3East                x  187.9  h   40.3
+     fridgeEast                 x  123.7  h   98.6
+     fridgeWest                 x   60.0  h  102.7
+     fridgeWestTop              x   60.7  h  117.1
+     fridgeWestBottom           x   59.5  h   78.4
+     fridgeDoorSplit1           x  105.4  h   85.1
+     fridgeDoorSplit2           x   95.7  h   85.0
+     fridgeDoorSplit3           x   67.7  h   85.1
+     fridgeDoorSplit4           x   59.8  h   85.5
+     fridgeHandleUpperTop       x  135.4  h   84.7
+     fridgeHandleUpperBottom    x   99.7  h   88.0
+     fridgeHandleLowerTop       x  137.2  h   76.6
+     fridgeHandleLowerBottom    x   98.9  h   81.4
+   on the floor (model x, z):
+     rugFarLeft                 x  252.4  z  193.7
+     rugFarRight                x  251.0  z  276.1
+     rugNearLeft                x  134.9  z  192.2
+     rugNearRight               x  134.3  z  274.4
+   on upright planes (model z, height):
+     wallCabinetBottom          z  154.7  h  138.2
+     wallCabinetTop             z  157.6  h  211.9
+     crownAtWall                z  130.3  h  239.7
+     soffitBoxEdge              z  198.1  h  245.2
+     worktopBackAtWall          z  206.7  h   93.4
+
+2. Sink run (P10, 1-D perspective fit; z from the window wall)
+   base residuals: 0.0 / -0.1 / -0.0 / 0.3 / -0.5 / 0.3
+   drawer unit from the gaps alone: 69.7 wide
+     worktopEnd                 z   -0.6
+     coffeeMakerLeft            z   13.0
+     coffeeMakerRight           z   46.3
+     sinkLeft                   z   74.0
+     tap                        z   98.3
+     sinkRight                  z  124.0
+     hobLeft                    z  168.3
+     hobRight                   z  248.7
+   wall cabinet residuals: -0.0 / 0.1 / -0.1 / 0.0
+     cabinet1Start              z   10.4
+     gapMouth                   z    0.9
+     cabinet5End                z  300.3
+     hoodLeft                   z  187.4
+     hoodRight                  z  255.2
+
+3. Table (P5, F = 1520 px)
+   corner angle 90.0° (90 when the focal length is right), length / width 1.576
+   from the can: 89.6 × 141.2; with the width 86: × 135.6
+   camera 78.2 above the top, 55.8° from vertical
+   blind 155.4 wide; its left edge 19.5 beyond the table's side; the table 20.2 from the wall, turned 3.3°
+
+4. The top (P14 camera, F solved; P15 and P13 square-on ratios)
+   P14 camera at x 16.1, z 276.5, 210.1 high; yaw 0.0°, pitch 1.1° up, roll 1.7°, F 1495.9 px
+   residuals: 22 edge readings, RMS 0.7 px, worst 1.3 px
+   wall cabinets 138.2 to 208.9 (70.7 tall); ceiling 239.9; crown moulding 3.0
+   duct boxing (P15): 19.2 deep (front at x 303.8), cap 3.4; (P14) z 207.7 to 266.2, 58.5 wide
+   doorway wall (P13): casing top 208.1, opening 202.6 high, crown 2.8
+
+Against web/rauma/model.js (diff = model - survey; * = over 3 cm)
+    Room width (doorway wall to sink wall)         survey  323.2  model  323.0  diff   -0.2  P12
+    Room depth (window wall to fridge wall)        survey  342.1  model  342.0  diff   -0.1  P10 + P12
+    Worktop height                                 survey   92.2  model   92.0  diff   -0.2  P12
+    Oven width                                     survey   61.0  model   60.0  diff   -1.0  P12
+    Narrow cabinet width                           survey   30.0  model   30.0  diff   +0.0  P12
+    Corner cabinet (narrow cabinet to fridge wall) survey   62.1  model   62.0  diff   -0.1  P12
+    Drawer unit by the window                      survey   69.7  model   70.0  diff   +0.3  P10
+    Sink, window-side edge (z)                     survey   74.0  model   74.0  diff   +0.0  P10
+    Sink, oven-side edge (z)                       survey  124.0  model  124.0  diff   -0.0  P10
+    Hob, oven-side end (z)                         survey  248.7  model  249.5  diff   +0.8  P10
+    Coffee maker, window side (z)                  survey   13.0  model   11.0  diff   -2.0  P10
+    Coffee maker, far side (z)                     survey   46.3  model   47.0  diff   +0.7  P10
+  * Hood, window side (z)                          survey  187.4  model  191.0  diff   +3.6  P10
+  * Hood, far side (z)                             survey  255.2  model  249.0  diff   -6.2  P10
+    Wall cabinet 1, window side (z)                survey   10.4  model   10.0  diff   -0.4  P10: a gap (P16–P18)
+  * Wall cabinet 5, far end (z)                    survey  300.3  model  307.0  diff   +6.7  P10
+    Wall cabinets, bottom                          survey  138.2  model  138.0  diff   -0.2  P12
+    Wall cabinets, top                             survey  211.9  model  209.0  diff   -2.9  P12
+    Crown line at the sink wall vs ceiling         survey  239.7  model  240.0  diff   +0.3  P12
+    Wall cabinets, bottom                          survey  138.2  model  138.0  diff   -0.2  P14
+    Wall cabinets, top                             survey  208.9  model  209.0  diff   +0.1  P14
+    Tall units, top (= the wall cabinets' top)     survey  208.9  model  209.0  diff   +0.1  P14 + P13, P15
+    Ceiling                                        survey  239.9  model  240.0  diff   +0.1  P14
+    Duct boxing, depth                             survey   19.2  model   20.0  diff   +0.8  P15 + P14
+    Duct boxing, window side (z)                   survey  207.7  model  206.5  diff   -1.2  P14
+    Duct boxing, far side (z)                      survey  266.2  model  267.0  diff   +0.8  P14
+    Doorway, height of the opening                 survey  202.6  model  202.5  diff   -0.1  P13 + P14
+    Fridge, doorway side (x)                       survey   60.0  model   60.0  diff   +0.0  P12 (sets the wall)
+    Fridge, drawer side (x)                        survey  123.7  model  123.0  diff   -0.7  P12
+    Wide drawer unit, far end (x)                  survey  243.1  model  243.0  diff   -0.1  P12
+    Corner filler, far end (x)                     survey  265.0  model  263.0  diff   -2.0  P12
+  * Table width                                    survey   89.6  model   86.0  diff   -3.6  P5 (can)
+  * Table length                                   survey  141.2  model  136.0  diff   -5.2  P5 (can)
+    Table, window-wall gap (z)                     survey   20.2  model   20.0  diff   -0.2  P5
+    Table, west side (x) from the window edge      survey   91.5  model   92.0  diff   +0.5  P5
+    Window (blind) width                           survey  155.4  model  155.0  diff   -0.4  P5

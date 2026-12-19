@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#060d17" />
+    <!-- Personal page, not linked from the app: keep it out of search engines. -->
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Rauma · Kitchen</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='3' fill='%23060d17'/%3E%3Cpath d='M6 11l10-5 10 5v11l-10 5-10-5zM6 11l10 5 10-5M16 16v11' fill='none' stroke='%2338c8ff' stroke-width='1.8' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='16' r='2' fill='%23ffa43a'/%3E%3C/svg%3E" />
+    <script>
+      // The app's remembered theme (RECON or night vision), before the first paint.
+      try {
+        if (localStorage.getItem('tcb.theme.v1') === 'nv') document.documentElement.dataset.theme = 'nv';
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <main id="stage" class="stage" aria-label="Kitchen model: drag to turn, pinch or scroll to zoom"></main>
+    <div class="fx fx--scan" aria-hidden="true"></div>
+    <div class="fx fx--vignette" aria-hidden="true"></div>
+
+    <header class="top">
+      <div class="brand">
+        <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M6 11l10-5 10 5v11l-10 5-10-5zM6 11l10 5 10-5M16 16v11" />
+          <circle cx="16" cy="16" r="2" />
+        </svg>
+        <div>
+          <h1 class="brand__title">Rauma <span class="brand__slash">//</span> Kitchen</h1>
+          <p class="brand__sub"><span id="mode">Surface model</span> <span class="mono">3.23 × 3.42 × 2.40 m</span></p>
+        </div>
+      </div>
+      <div class="toggles" role="group" aria-label="Show">
+        <button type="button" class="chip" data-toggle="dims" aria-pressed="true"><span class="chip__led" aria-hidden="true"></span>Dims</button>
+        <button type="button" class="chip" data-toggle="labels" aria-pressed="true"><span class="chip__led" aria-hidden="true"></span>Labels</button>
+        <button type="button" class="chip" data-toggle="xray" aria-pressed="false"><span class="chip__led" aria-hidden="true"></span>X-ray</button>
+        <button type="button" class="chip" data-toggle="wire" aria-pressed="false"><span class="chip__led" aria-hidden="true"></span>Wireframe</button>
+      </div>
+    </header>
+
+    <aside id="info" class="info bracketed" aria-live="polite" hidden>
+      <div class="info__head">
+        <span class="info__group"></span>
+        <button type="button" class="info__close" aria-label="Close">×</button>
+      </div>
+      <h2 class="info__name"></h2>
+      <p class="info__size mono"></p>
+      <p class="info__note"></p>
+      <section class="product" aria-label="Product" hidden>
+        <div class="product__head">
+          <span class="product__label">Product</span>
+          <span class="product__sure"></span>
+        </div>
+        <p class="product__name"></p>
+        <p class="product__by"></p>
+      </section>
+    </aside>
+
+    <div class="bottom">
+      <p class="hint" id="hint">
+        <span class="hint--mouse hint--look">Drag or use the arrow keys to look around · click a unit</span>
+        <span class="hint--touch hint--look">Drag to look around · tap a unit</span>
+        <span class="hint--mouse hint--orbit">Drag to turn · scroll to zoom · right-drag to pan · click a unit</span>
+        <span class="hint--touch hint--orbit">Drag to turn · pinch to zoom · two fingers to pan · tap a unit</span>
+      </p>
+      <nav class="views bracketed" aria-label="Camera"></nav>
+    </div>
+
+    <footer class="legend" aria-label="Legend">
+      <ul class="legend__keys">
+        <li><span class="sw sw--cabinet"></span>Cabinets</li>
+        <li><span class="sw sw--appliance"></span>Appliances</li>
+        <li><span class="sw sw--furniture"></span>Furniture</li>
+        <li><span class="sw sw--fixture"></span>Fixtures</li>
+        <li><span class="sw sw--light"></span>Lights</li>
+      </ul>
+      <p class="legend__note">Scaled from a 66 mm can · ±5 cm</p>
+    </footer>
+
+    <div class="boot" id="boot" aria-hidden="true"><span>Loading model</span></div>
+    <noscript><p class="noscript">The kitchen model needs JavaScript and WebGL.</p></noscript>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

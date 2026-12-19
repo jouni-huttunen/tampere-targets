@@ -12,7 +12,7 @@ This codebase is yours: what it's for and how it's built are your call, and you'
 When code and docs disagree, fix whichever is wrong in the same change. A change is not done until `npm test` passes and the matching doc is updated.
 
 ## Commands
-`npm test` · `npm run capture` · `npm run import` · `npm run rebuild` · `npm run report` · `npm run list` · `npm run ui` (builds `web/`, serves http://localhost:3000) · `npm run ui:dev` (hot reload). Node ≥ 26; the capture, import, database and CLI code use only Node built-ins (`node:sqlite`, `node:test`); npm dependencies are for the UI only.
+`npm test` · `npm run capture` · `npm run import` · `npm run rebuild` · `npm run report` · `npm run list` · `npm run ui` (builds `web/`, serves http://localhost:3000) · `npm run ui:dev` (hot reload) · `npm run rauma:survey` (the kitchen model's measurements, `rauma/`). Node ≥ 26; the capture, import, database and CLI code use only Node built-ins (`node:sqlite`, `node:test`); npm dependencies are for the UI only.
 
 ## Working agreements (the user's standing rules)
 - **Explain before implementing.** Describe the user-facing flow (what they run, what they see, how it behaves, which dependencies you add) and get an explicit go-ahead before writing code for anything new.
@@ -37,7 +37,7 @@ When code and docs disagree, fix whichever is wrong in the same change. A change
 - The user accepted the terms-of-service risk for **personal use** only.
 
 ## Privacy
-Listing data may leave this PC for the user's own use (a hosted copy of the app), but it is personal use only: never in commits, issues, tests or anything shared with others. Tests use **synthetic** fixtures only. `data/`, `reports/`, `dist/`, `web/dist/`, `*.db` and `oikotie-*.json` are git-ignored. The server binds to 127.0.0.1 and has no write routes.
+Listing data may leave this PC for the user's own use (a hosted copy of the app), but it is personal use only: never in commits, issues, tests or anything shared with others. Tests use **synthetic** fixtures only. `data/`, `reports/`, `dist/`, `web/dist/`, `*.db`, `oikotie-*.json` and `rauma/photos/` (photos of the user's home) are git-ignored. The server binds to 127.0.0.1 and has no write routes.
 
 ## Platform notes (Windows, PowerShell 5.1)
 - Read and write UTF-8 files with `-Encoding UTF8` or .NET; `Get-Content -Raw` mangles `—`, `ä` and runes.
