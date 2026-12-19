@@ -3,6 +3,7 @@ import { isApplied } from '../lib/applied.js';
 import { rentPerM2 } from '../lib/filters.js';
 import { availabilityText, fmtEur, fmtKm, fmtM2, fmtPerM2, roomsText, yearBin } from '../lib/format.js';
 import AppliedTags from './AppliedTags.jsx';
+import { NogoTag } from './NogoMark.jsx';
 import Photo from './Photo.jsx';
 import StarButton from './StarButton.jsx';
 
@@ -10,7 +11,7 @@ import StarButton from './StarButton.jsx';
  * One home in the list. `view` is "rows" (compact, many visible at once; the default) or
  * "cards" (large photo). The coloured edge matches the home's marker on the map.
  */
-function ListingCard({ l, index = 0, view, outside = false, active, selected, saved, noPhotos, registry, onHover, onSelect, onToggleSaved }) {
+function ListingCard({ l, index = 0, view, outside = false, active, selected, saved, nogo, noPhotos, registry, onHover, onSelect, onToggleSaved }) {
   const id = l.card_id;
   const ref = useCallback(
     (el) => {
@@ -24,6 +25,8 @@ function ListingCard({ l, index = 0, view, outside = false, active, selected, sa
   if (active) cls.push('is-hover');
   if (selected) cls.push('is-selected');
   if (outside) cls.push('is-outside'); // not on the visible map: listed under the separator
+
+  if (nogo) cls.push('is-nogo'); // dimmed (FR-56)
 
   const tags = (
     <>
@@ -47,7 +50,7 @@ function ListingCard({ l, index = 0, view, outside = false, active, selected, sa
           <Photo src={view === 'cards' ? (l.thumb_large_url ?? l.thumb_url) : (l.thumb_url ?? l.thumb_large_url)} noPhotos={noPhotos} />
           {view === 'cards' && (
             <>
-              <span className="card-tags">{tags}<AppliedTags l={l} /></span>
+              <span className="card-tags">{tags}<AppliedTags l={l} />{nogo && <NogoTag />}</span>
               {/* In the photo view, the year and place are set over the darkened foot of the photo. */}
               <span className="card-overlay">
                 <span className="card-year">{l.build_year ?? <span className="card-year-unknown">Year ?</span>}</span>
@@ -85,9 +88,9 @@ function ListingCard({ l, index = 0, view, outside = false, active, selected, sa
           </span>
           {l.location_approx && <span className="card-approx">Approx. position</span>}
           {/* A line of its own in the rows: beside the address it would leave a phone no room for it. */}
-          {view === 'rows' && isApplied(l) && (
+          {view === 'rows' && (nogo || isApplied(l)) && (
             <span className="card-applied">
-              <AppliedTags l={l} short />
+              {nogo ? <NogoTag /> : <AppliedTags l={l} short />}
             </span>
           )}
         </span>

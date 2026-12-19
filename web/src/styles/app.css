@@ -1482,16 +1482,27 @@ input[type='date'].range-field {
 }
 
 /* Only the image (or the placeholder mark) fades: in the Cards view the year and place are set
-   over the photo and keep full contrast. */
-.card.is-outside :is(.photo, .photo-mark) {
+   over the photo and keep full contrast. A no-go's does too (FR-56). */
+.card:is(.is-outside, .is-nogo) :is(.photo, .photo-mark) {
   opacity: var(--outside-photo-opacity);
   transition:
     opacity var(--dur-fast) var(--ease),
     filter var(--dur) var(--ease);
 }
 
-.card.is-outside:is(:hover, :focus-visible, .is-hover, .is-selected) :is(.photo, .photo-mark) {
+.card:is(.is-outside, .is-nogo):is(:hover, :focus-visible, .is-hover, .is-selected) :is(.photo, .photo-mark) {
   opacity: 1;
+}
+
+/* A no-go's text steps back to one grey (still AA on every row background) and its edge fades,
+   until the row is pointed at or locked. */
+.card.is-nogo:not(:hover, :focus-visible, .is-hover, .is-selected) {
+  box-shadow: inset 3px 0 0 color-mix(in srgb, var(--mk) 35%, transparent);
+}
+
+.card.is-nogo:not(:hover, :focus-visible, .is-hover, .is-selected)
+  :is(.card-year, .card-where, .card-facts, .fact-strong, .card-quiet, .card-meta, .meta-key, .card-rent, .card-rent-unit, .card-perm2) {
+  color: var(--nogo);
 }
 
 .card:hover,
@@ -1657,6 +1668,13 @@ input[type='date'].range-field {
   flex: none;
   width: 9px;
   height: 9px;
+}
+
+.tag-nogo {
+  gap: 5px;
+  border-color: var(--nogo);
+  background: var(--glass-strong);
+  color: var(--nogo);
 }
 
 .tag-withdrawn {
@@ -1878,8 +1896,9 @@ input[type='date'].range-field {
   filter: none;
 }
 
-/* Applied, the step after the star: the same button in the applied colour. */
-.applied-btn {
+/* Applied, the step after the star, and no-go, its opposite: the same button in their colours. */
+.applied-btn,
+.nogo-btn {
   display: inline-flex;
   align-items: center;
   gap: var(--sp-2);
@@ -1909,6 +1928,17 @@ input[type='date'].range-field {
   border-color: var(--applied);
   background: var(--applied-a20);
   color: var(--applied);
+}
+
+.nogo-btn:hover {
+  border-color: var(--nogo);
+  color: var(--ink);
+}
+
+.nogo-btn.is-nogo {
+  border-color: var(--nogo);
+  background: var(--nogo-a20);
+  color: var(--ink);
 }
 
 .applied-tick {
@@ -2246,9 +2276,10 @@ input[type='date'].range-field {
 
 /* Move-in, up front on the star row: the list rows' "IN 1.12.2026" style, at the right end.
    It fills the rest of the row (so the Approx. position tag after it take the next
-   line) and ends in "…" rather than wrapping; it keeps at least a date's width. */
+   line). A text too long for what the buttons leave takes the next line, and ends in "…" only
+   when it is wider than the profile. */
 .drawer-movein {
-  flex: 1 1 0;
+  flex: 1 1 auto;
   min-width: 11ch;
   overflow: hidden;
   font-family: var(--font-mono);
@@ -2813,6 +2844,19 @@ input[type='date'].range-field {
   stroke: var(--danger);
   stroke-width: 2;
   filter: none;
+}
+
+/* A no-go (FR-56): a grey ring with a slash, only a hint of the build year left inside. Pointed at
+   or locked it gets its colour back and keeps the slash. */
+.mk.is-nogo {
+  stroke: var(--nogo);
+  stroke-width: 1.8;
+  stroke-dasharray: none;
+  filter: none;
+}
+
+.mk.is-nogo:not(.is-hover, .is-selected) {
+  fill: color-mix(in srgb, var(--mk) 35%, var(--surface-sunk));
 }
 
 .mk-applied {
@@ -3777,6 +3821,24 @@ input[type='date'].range-field {
 
 .legend-saved {
   border: 2.5px solid var(--priority);
+}
+
+.legend-nogo {
+  position: relative;
+  border-color: var(--nogo);
+  background: color-mix(in srgb, var(--mk) 35%, var(--surface-sunk));
+}
+
+.legend-nogo::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -4px;
+  right: -4px;
+  height: 1.5px;
+  margin-top: -0.75px;
+  background: var(--nogo);
+  transform: rotate(-45deg);
 }
 
 .legend-applied {
@@ -5441,5 +5503,17 @@ input[type='date'].range-field {
 @media (max-width: 900px) and (pointer: coarse), (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
   .gallery-nav {
     display: none;
+  }
+}
+
+/* Phones: the two buttons fill the first line, so the step after the star shares the second one
+   with the move-in date. */
+@media (max-width: 480px) {
+  .drawer-applied {
+    flex: 0 1 auto;
+  }
+
+  .drawer-tags > :is(.drawer-movein, .tag) {
+    order: 1;
   }
 }

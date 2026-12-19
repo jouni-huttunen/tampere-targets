@@ -58,6 +58,8 @@
   --danger: var(--c-red-400);
   /* Applied to (FR-55): mint in RECON; in NV, where everything is green, an icy aqua. */
   --applied: var(--c-mint-400);
+  /* No-go (FR-56): greyed back, in both themes. */
+  --nogo: var(--ink-faint);
   --hairline: var(--c-steel-500);
   --hairline-strong: var(--c-steel-400);
   --line-bright: var(--c-steel-300);
@@ -73,6 +75,7 @@
   --hot-a20: rgb(255 164 58 / 0.2);
   --hot-a50: rgb(255 164 58 / 0.5);
   --applied-a20: rgb(92 242 176 / 0.16);
+  --nogo-a20: rgb(134 167 196 / 0.16);
   --applied-glow: drop-shadow(0 0 4px rgb(92 242 176 / 0.6));
   /* Scorched earth (FR-51): the one place the console goes red. */
   --danger-a10: rgb(255 116 104 / 0.1);
@@ -336,6 +339,7 @@
   --hot-a20: rgb(212 255 94 / 0.2);
   --hot-a50: rgb(212 255 94 / 0.5);
   --applied-a20: rgb(166 255 244 / 0.16);
+  --nogo-a20: rgb(112 182 136 / 0.16);
   --applied-glow: drop-shadow(0 0 4px rgb(166 255 244 / 0.6));
   --danger-a10: rgb(255 128 102 / 0.1);
   --danger-a20: rgb(255 128 102 / 0.2);

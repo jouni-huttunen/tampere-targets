@@ -79,7 +79,7 @@ export default function ScorchedEarth({ onFire, compact = false, terse = false }
           <WarningGlyph />
           Scorched earth
         </h3>
-        <p className="abort-text">Burns stars, applied marks, params, settings and the address, then reboots from zero.</p>
+        <p className="abort-text">Burns stars, marks, params, settings and the address, then reboots from zero.</p>
         <p className="abort-warn">
           <strong>No undo.</strong>
         </p>
@@ -109,7 +109,7 @@ export default function ScorchedEarth({ onFire, compact = false, terse = false }
       </div>
       <p className="abort-text">
         For when the mission has failed and there are no choices left to make. Burns everything this browser
-        remembers: priority targets, applied marks, mission parameters, night vision, panel layout and list view. Wipes the address
+        remembers: priority targets, applied and no-go marks, mission parameters, night vision, panel layout and list view. Wipes the address
         and reboots the console from zero.
       </p>
       <p className="abort-warn">

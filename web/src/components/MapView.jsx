@@ -57,7 +57,18 @@ const BASE_MAPS = [
 const PAAVO = 'Postal areas &copy; <a href="https://www.stat.fi/en/">Statistics Finland</a> (CC BY 4.0)';
 
 // applied: the ring around a home applied to (FR-55), clear of the marker also at hover size.
-const R = { base: 6.5, hover: 10, applied: 12.5 };
+const R = { base: 6.5, hover: 10, applied: 12.5, nogo: 5.5 };
+
+/** A listing's dot. With `struck` (a no-go, FR-56) its outline includes a slash across it. */
+const TargetMarker = L.CircleMarker.extend({
+  _updatePath() {
+    this._renderer._updateCircle(this);
+    if (!this.options.struck || this._empty()) return;
+    const { x, y } = this._point;
+    const k = Math.round(this._radius * 1.15);
+    this._path.setAttribute('d', `${this._path.getAttribute('d')}M${x - k},${y + k}L${x + k},${y - k}`);
+  },
+});
 // Selecting a target moves the map only if its marker is closer than this to an edge of the visible
 // map (or off it), and then only far enough to bring it this far inside: room for the 96 px reticle.
 const EDGE_MARGIN = 48;
@@ -77,7 +88,7 @@ export default memo(MapView);
 // per view and no full-map blend, which is costly on phone GPUs. Desktop keeps it.
 const LIGHT_GRAPHICS = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
 
-function MapView({ listings, places, areas, infra, nv, hoverId, selectedId, saved, onHover, onSelect, onViewChange, onLockLost, commandsRef, fitKey, showApplied }) {
+function MapView({ listings, places, areas, infra, nv, hoverId, selectedId, saved, nogo, onHover, onSelect, onViewChange, onLockLost, commandsRef, fitKey, showApplied }) {
   const [map, setMap] = useState(null);
   const readoutRef = useRef(null);
   const located = useMemo(() => listings.filter((l) => l.lat != null && l.lon != null), [listings]);
@@ -205,6 +216,7 @@ function MapView({ listings, places, areas, infra, nv, hoverId, selectedId, save
           hoverId={hoverId}
           selectedId={selectedId}
           saved={saved}
+          nogo={nogo}
           onHover={onHover}
           onSelect={onSelect}
           onViewChange={onViewChange}
@@ -383,7 +395,7 @@ function PlacePins({ places }) {
  * When the operator moves the map (drag, zoom, Fit; not the map's own pans to a selection) so
  * that the locked target leaves the visible map, it calls onLockLost.
  */
-function ListingMarkers({ listings, hoverId, selectedId, saved, onHover, onSelect, onViewChange, onLockLost }) {
+function ListingMarkers({ listings, hoverId, selectedId, saved, nogo, onHover, onSelect, onViewChange, onLockLost }) {
   const map = useMap();
   const layers = useRef(new Map()); // card_id → { marker, listing }: markers on the map now
   const cache = useRef(new Map()); // every marker ever made, reused when a filter brings it back
@@ -399,8 +411,8 @@ function ListingMarkers({ listings, hoverId, selectedId, saved, onHover, onSelec
   const selectedAt = useRef(0); // when the current target was locked (performance.now())
   const moveStartedAt = useRef(0); // when the last map move began
   const lastView = useRef(null); // the last reported Set of ids on the visible map
-  const state = useRef({ hoverId, selectedId, saved });
-  state.current = { hoverId, selectedId, saved };
+  const state = useRef({ hoverId, selectedId, saved, nogo });
+  state.current = { hoverId, selectedId, saved, nogo };
   const lock = useRef(null); // the TARGET LOCKED reticle on the selected marker
   const lockId = useRef(null);
   const dragging = useRef(false);
@@ -570,7 +582,7 @@ function ListingMarkers({ listings, hoverId, selectedId, saved, onHover, onSelec
    */
   function syncApplied(id, l) {
     const entry = layers.current.get(id);
-    if (entry.listing.applied_at !== l.applied_at) entry.marker.setTooltipContent(textNode(tipText(l), 'tip-text'));
+    if (entry.listing.applied_at !== l.applied_at) entry.marker.setTooltipContent(textNode(tipText(l, entry.nogo), 'tip-text'));
     entry.listing = l;
     if (!isApplied(l)) {
       dropHalo(id);
@@ -608,7 +620,7 @@ function ListingMarkers({ listings, hoverId, selectedId, saved, onHover, onSelec
       if (!entry) {
         const classes = ['mk', `mk-y${yearBin(l.build_year)}`];
         if (l.location_approx) classes.push('is-approx');
-        const marker = L.circleMarker([l.lat, l.lon], {
+        const marker = new TargetMarker([l.lat, l.lon], {
           radius: R.base,
           className: classes.join(' '),
           weight: l.location_approx ? 2 : 1.5,
@@ -619,7 +631,7 @@ function ListingMarkers({ listings, hoverId, selectedId, saved, onHover, onSelec
         marker.on('mouseover', () => !dragging.current && handlers.current.onHover(id, 'map'));
         marker.on('mouseout', () => handlers.current.onHover(null, 'map'));
         marker.on('click', () => handlers.current.onSelect(id, 'map'));
-        entry = { marker, listing: l };
+        entry = { marker, listing: l, nogo: false };
         cache.current.set(id, entry);
       }
       entry.marker.addTo(g);
@@ -659,6 +671,7 @@ function ListingMarkers({ listings, hoverId, selectedId, saved, onHover, onSelec
     for (const [id, entry] of layers.current) place(id, spread.get(id) ?? L.latLng(entry.listing.lat, entry.listing.lon));
     syncLock();
     for (const id of layers.current.keys()) paint(id);
+    sinkNogo();
     reportView();
     // A target opened from the URL: its marker exists only now, so bring it into view now.
     if (state.current.selectedId != null && pannedFor.current !== state.current.selectedId) panToSelected();
@@ -674,15 +687,36 @@ function ListingMarkers({ listings, hoverId, selectedId, saved, onHover, onSelec
     el?.classList.toggle('is-selected', id === s);
     el?.classList.toggle('is-saved', !!sv?.has(id));
     el?.classList.toggle('is-withdrawn', isWithdrawn(entry.listing));
-    const radius = hot ? R.hover : R.base;
+    const struck = state.current.nogo.has(id);
+    el?.classList.toggle('is-nogo', struck);
+    if (struck !== entry.nogo) {
+      entry.nogo = struck;
+      entry.marker.options.struck = struck;
+      entry.marker.setTooltipContent(textNode(tipText(entry.listing, struck), 'tip-text'));
+      entry.marker.redraw();
+    }
+    const radius = hot ? R.hover : struck ? R.nogo : R.base;
     if (entry.marker.getRadius() !== radius) entry.marker.setRadius(radius);
     if (hot) entry.marker.bringToFront();
   }
 
-  // Shortlist changes: repaint every marker (cheap: class toggles only).
+  /** No-go markers lie under the others, so they never cover a home still in play (FR-56). */
+  function sinkNogo() {
+    const { hoverId: h, selectedId: s } = state.current;
+    let sunk = false;
+    for (const [id, entry] of layers.current) {
+      if (!entry.nogo || id === h || id === s) continue;
+      entry.marker.bringToBack();
+      sunk = true;
+    }
+    if (sunk) for (const ring of rings.current.values()) ring.bringToBack();
+  }
+
+  // Star and no-go changes: repaint every marker (cheap: class toggles only).
   useEffect(() => {
     for (const id of layers.current.keys()) paint(id);
-  }, [saved]); // eslint-disable-line react-hooks/exhaustive-deps
+    sinkNogo();
+  }, [saved, nogo]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Hover: grow, highlight and raise the marker; show its tooltip when the hover came from the list.
   const prevHover = useRef(null);
@@ -691,6 +725,7 @@ function ListingMarkers({ listings, hoverId, selectedId, saved, onHover, onSelec
     prevHover.current = hoverId;
     if (prev != null && prev !== hoverId) {
       paint(prev);
+      if (layers.current.get(prev)?.nogo) sinkNogo();
       layers.current.get(prev)?.marker.closeTooltip();
     }
     if (hoverId != null) {
@@ -776,11 +811,11 @@ function tipParts(l) {
 }
 
 /** The whole marker tooltip: the facts, then what is special about the home. */
-function tipText(l) {
+function tipText(l, nogo = false) {
   const { rent, rest } = tipParts(l);
   const approx = l.location_approx ? ' (approximate location)' : '';
   const applied = isApplied(l) ? ` · ${appliedText(l)}${isWithdrawn(l) ? ', withdrawn' : ''}` : '';
-  return `${rent} · ${rest}${approx}${applied}`;
+  return `${rent} · ${rest}${approx}${applied}${nogo ? ' · No-go' : ''}`;
 }
 
 /** Listing text goes into the lock label's HTML: escape it. */

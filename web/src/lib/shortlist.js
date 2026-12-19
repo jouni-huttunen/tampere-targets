@@ -21,17 +21,17 @@ export function parseShortlist(text) {
   }
 }
 
-export function loadShortlist(storage = defaultStorage()) {
+export function loadShortlist(storage = defaultStorage(), key = SHORTLIST_KEY) {
   try {
-    return parseShortlist(storage?.getItem(SHORTLIST_KEY));
+    return parseShortlist(storage?.getItem(key));
   } catch {
     return new Set();
   }
 }
 
-export function saveShortlist(set, storage = defaultStorage()) {
+export function saveShortlist(set, storage = defaultStorage(), key = SHORTLIST_KEY) {
   try {
-    storage?.setItem(SHORTLIST_KEY, JSON.stringify([...set].sort((a, b) => a - b)));
+    storage?.setItem(key, JSON.stringify([...set].sort((a, b) => a - b)));
     return true;
   } catch {
     return false;

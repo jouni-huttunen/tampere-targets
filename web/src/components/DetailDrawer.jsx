@@ -5,6 +5,7 @@ import { isTopFloor } from '../lib/filters.js';
 import { availabilityText, fmtDate, fmtDay, fmtEur, fmtFloor, fmtKm, fmtM2, moveInBrief } from '../lib/format.js';
 import { nearestStores, storeLabel } from '../lib/nearest.js';
 import { AppliedButton, WithdrawnTag } from './AppliedTags.jsx';
+import { NogoButton } from './NogoMark.jsx';
 import Photo, { PhotoLoader } from './Photo.jsx';
 import RichText from './RichText.jsx';
 import StarButton from './StarButton.jsx';
@@ -175,7 +176,7 @@ function useSwipeStep(enabled, rootRef, paneRef, id, canStep, onStep) {
 }
 
 export default function DetailDrawer({
-  id, summary, places, stores, noPhotos, zipNames, onClose, position = -1, count = 0, onStep, isSaved = false, onToggleSaved, onToggleApplied, swipe = false,
+  id, summary, places, stores, noPhotos, zipNames, onClose, position = -1, count = 0, onStep, isSaved = false, onToggleSaved, onToggleApplied, isNogo = false, onToggleNogo, swipe = false,
 }) {
   const [result, setResult] = useState(null);
   // Select by id during render, before effects: never flash the previous target's data.
@@ -289,7 +290,9 @@ export default function DetailDrawer({
           {detail?.title && <p className="drawer-subtitle">{detail.title}</p>}
           <div className="drawer-tags">
             {onToggleSaved && <StarButton saved={isSaved} onToggle={onToggleSaved} withLabel />}
-            {/* Move-in up front (the user's choice): on the star row, so it is on a phone's first
+            {/* The star's opposite (FR-56); not on a withdrawn home, which only its star keeps here. */}
+            {onToggleNogo && summary && !summary.removed && <NogoButton on={isNogo} onToggle={onToggleNogo} />}
+            {/* Move-in up front (the user's choice): on the star row (on a phone under it), so it is on a phone's first
                 screen. It fills the rest of the row, so the tags below take the next line rather
                 than push it off. Nothing when the listing says nothing; the full text stays in the
                 facts. */}

@@ -23,6 +23,7 @@ import {
 import { splitByView, stepIndex } from './lib/inview.js';
 import { APPLIED_KEY, isApplied, isListed, loadApplied, marksKey, parseApplied, saveApplied, toggledApplied, withMarks } from './lib/applied.js';
 import { SHORTLIST_KEY, liveShortlist, loadShortlist, parseShortlist, saveShortlist, toggled } from './lib/shortlist.js';
+import { NOGO_KEY, liveNogo, loadNogo, saveNogo, without } from './lib/nogo.js';
 import { listingFromSearch, profileState, searchWithListing, stepsToMain } from './lib/history.js';
 import { applyTheme, loadTheme, saveTheme } from './lib/theme.js';
 import { loadPanels, savePanels } from './lib/panels.js';
@@ -84,6 +85,7 @@ export default function App() {
   const [hover, setHover] = useState({ id: null, source: null });
   const [selectedId, setSelectedId] = useState(selectedFromUrl);
   const [saved, setSaved] = useState(() => loadShortlist());
+  const [nogo, setNogo] = useState(() => loadNogo()); // the opposite of a star (FR-56)
   // Homes applied to (FR-55), kept in this browser like the stars and shown only while starred.
   // Keyed by the marks that show, so starring any other home does not rebuild the list.
   const [applied, setApplied] = useState(() => loadApplied());
@@ -224,7 +226,18 @@ export default function App() {
   }, [phase]);
 
   // Shortlist (priority targets): saved in this browser only; follow changes made in other tabs.
-  const toggleSaved = useCallback((id) => setSaved((s) => toggled(s, id)), []);
+  // A home is a priority target or a no-go (FR-56), never both: marking it one clears the other.
+  const toggleSaved = useCallback((id) => {
+    setSaved((s) => toggled(s, id));
+    setNogo((s) => without(s, id));
+  }, []);
+  const toggleNogo = useCallback((id) => {
+    setNogo((s) => toggled(s, id));
+    setSaved((s) => without(s, id));
+  }, []);
+  useEffect(() => {
+    saveNogo(nogo);
+  }, [nogo]);
   useEffect(() => {
     saveShortlist(saved);
   }, [saved]);
@@ -235,6 +248,7 @@ export default function App() {
     const onStorage = (e) => {
       if (e.key === SHORTLIST_KEY) setSaved(parseShortlist(e.newValue));
       else if (e.key === APPLIED_KEY) setApplied(parseApplied(e.newValue));
+      else if (e.key === NOGO_KEY) setNogo(parseShortlist(e.newValue));
     };
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
@@ -277,6 +291,7 @@ export default function App() {
   // or count; the stored set keeps them (lib/shortlist.js). The profile's own star and toggling
   // use the stored set.
   const liveSaved = useMemo(() => liveShortlist(saved, activeIds), [saved, activeIds]);
+  const nogoIds = useMemo(() => liveNogo(nogo, activeIds, saved), [nogo, activeIds, saved]);
   const shown = useMemo(
     () =>
       listings && deferredFilters
@@ -531,6 +546,7 @@ export default function App() {
             hoverId={hover.id}
             selectedId={selectedId}
             saved={liveSaved}
+            nogo={nogoIds}
             onHover={onHover}
             onSelect={onSelect}
             onViewChange={setMapView}
@@ -568,6 +584,7 @@ export default function App() {
           onReset={reset}
           noPhotos={meta?.noPhotos ?? false}
           saved={liveSaved}
+          nogo={nogoIds}
           onToggleSaved={toggleSaved}
           onlySaved={filters?.onlySaved ?? false}
           onOnlySaved={onOnlySaved}
@@ -597,6 +614,8 @@ export default function App() {
           swipe={phone}
           isSaved={saved.has(selectedId)}
           onToggleSaved={() => toggleSaved(selectedId)}
+          isNogo={nogoIds.has(selectedId)}
+          onToggleNogo={() => toggleNogo(selectedId)}
           onToggleApplied={() => setApplied((marks) => toggledApplied(marks, selectedSummary))}
         />
       )}

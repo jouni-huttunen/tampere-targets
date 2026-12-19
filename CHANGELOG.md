@@ -3,6 +3,7 @@
 ## Unreleased
 
 **Added**
+- No-go: the opposite of a priority target, set with a button beside the star in the profile. The home stays in view: its marker is struck out with a slash and lies under the others, and its row is dimmed and tagged NO-GO. Marking it clears the star, and the other way round. Saved in that browser only (FR-56).
 - Applied: a starred home's profile has a Mark as applied button. The home then gets an APPLIED tag with the day, a ring on the map, and an Applied filter beside Priority (`applied=1`), and stays visible, marked WITHDRAWN, after it leaves Oikotie. Saved in that browser only, like the stars (FR-55).
 - Quick check: `npm run check` copies a small script for the Oikotie console that says in a few seconds whether homes or rents changed since the last import, and lists the new, gone and re-priced ones. It saves nothing (FR-54).
 - Kitchen model: tapping the table, a chair, the coffee maker, the oven, hob or microwave shows the product the photos identify (Artek Aalto Table 82B and Chair 611, Moccamaster KBG Select, AEG) and how it was recognised.

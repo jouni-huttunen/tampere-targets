@@ -68,6 +68,10 @@ export default function Legend({ intel = false, applied = false }) {
             <span className="legend-dot legend-saved mk-y2" aria-hidden="true" />
             priority target
           </li>
+          <li>
+            <span className="legend-dot legend-nogo mk-y4" aria-hidden="true" />
+            no-go
+          </li>
           {applied && (
             <>
               <li>

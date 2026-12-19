@@ -18,7 +18,7 @@ export default memo(ListPanel);
 
 function ListPanel({
   listings, inViewCount = null, loading, error, sort, onSort, hover, selectedId, onHover, onSelect, onReset, noPhotos,
-  saved, onToggleSaved, onlySaved, onOnlySaved, appliedCount = 0, onlyApplied = false, onOnlyApplied, animateIn = true, stacked = false, selectSource = null, onHide, hideRef,
+  saved, nogo, onToggleSaved, onlySaved, onOnlySaved, appliedCount = 0, onlyApplied = false, onOnlyApplied, animateIn = true, stacked = false, selectSource = null, onHide, hideRef,
 }) {
   const registry = useRef(new Map());
   // Rows (compact, the default) or cards (large photos); remembered in this browser.
@@ -235,6 +235,7 @@ function ListPanel({
                 active={hover.id === l.card_id}
                 selected={selectedId === l.card_id}
                 saved={saved.has(l.card_id)}
+                nogo={nogo.has(l.card_id)}
                 noPhotos={noPhotos}
                 registry={registry}
                 onHover={onHover}
