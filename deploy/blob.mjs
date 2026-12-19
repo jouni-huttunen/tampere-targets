@@ -143,7 +143,8 @@ export function blobClient(settings, { fetchImpl = globalThis.fetch, retries = 3
       );
     },
     async remove(name) {
-      await call('DELETE', name, blobUrl(settings, name));
+      // include: a blob with snapshots (e.g. made by Azure backup) refuses a plain DELETE with 409 SnapshotsPresent
+      await call('DELETE', name, blobUrl(settings, name), { 'x-ms-delete-snapshots': 'include' });
     },
   };
 }

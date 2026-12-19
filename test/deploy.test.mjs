@@ -80,7 +80,7 @@ function fakeFetch(handler) {
   return { fn, calls };
 }
 
-test('blob client: PUT headers, paged list, DELETE 404 is fine, retries 5xx, never shows the SAS', async () => {
+test('blob client: PUT headers, paged list, DELETE takes snapshots along and 404 is fine, retries 5xx, never shows the SAS', async () => {
   const { fn, calls } = fakeFetch((url, init) => {
     if (init.method === 'GET') {
       return url.includes('marker=')
@@ -103,6 +103,7 @@ test('blob client: PUT headers, paged list, DELETE 404 is fine, retries 5xx, nev
   assert.deepEqual(await client.list(), ['a', 'b']);
   assert.match(calls[2].url, /marker=m1/);
   await client.remove('gone.json'); // 404: already gone, no error
+  assert.equal(calls.at(-1).headers['x-ms-delete-snapshots'], 'include'); // else 409 SnapshotsPresent
 
   let n = 0;
   const flaky = fakeFetch(() => (++n < 3 ? { status: 503 } : { status: 201 }));
