@@ -1,5 +1,30 @@
 # Tampere Targets — at release 1.17.1
 
+## Status 2026-12-23: search completed, project kept for later use
+
+The user found a home, so the search is over for now. The project is not abandoned: the user is keeping it for later use and likes its visual style. No work is in progress and nothing is planned.
+
+**As left**
+- Code: 1.17.1 is the last release. The work since then (the "Unreleased" lines below and in the CHANGELOG) is finished and committed, but has no version or tag.
+- Data: the last import is Run 3 (2026-12-19). The listings go stale from here; nothing runs on a schedule.
+- Hosted copy: last deployed 2026-12-20, not taken down. Its SAS token (in `.env`) is valid to 2027-11-27.
+- Only on this PC (git-ignored): `data/`, `.env` and `rauma/photos/`. A fresh clone has none of them. Stars, applied and no-go marks live only in each browser.
+
+**Not confirmed on Oikotie**
+- `npm run check` (FR-54) has no confirmed run there.
+- The 80 m² upper size limit: at the next import, check that no home is above it.
+
+**To pick the search up again**
+1. `npm install`, then `npm test`.
+2. Review the crawl filters in `config.json` and the UI defaults (`DEFAULT_RENT`, `DEFAULT_SIZE` in `web/src/lib/filters.js`).
+3. `npm run capture`, paste the script in the browser, then `npm run import`. If Oikotie's API has changed, start from `docs/02-data-source.md`.
+4. The old listings will show as removed. The user's standing wish is the latest data only, so prune after the import (see Data 2026-12-18 below for why not to reset).
+5. `npm run deploy`; if the SAS token has expired, the user makes a new one.
+
+**To reuse the visual style**: start from `web/src/styles/` (`tokens.css` and `app.css`) and §8 Web UI of `docs/03-design.md`.
+
+## History
+
 - Released: 1.17.1 — 2026-11-15, No coordinates: the TARGET LOCKED label drops its coordinates row (title and facts row only). Before it, 1.17.0 — 2026-11-15, Small homes and new keys: crawl from 20 m² with the UI's Area default at 40 m²; capture delay 500 ms (plus jitter); New contacts removed (the data is shown as it is now); the TARGET LOCKED label carries the tooltip facts; desktop keys remapped: W / ↑ and S / ↓ zoom centring the open target, A / ← and D / → step, Q / N night vision, E / M base map, R / T panels, F flies to the open target at zoom 17 (else fits), C fits all, only Esc closes. Before it, 1.16.0 — 2026-11-15, Done fits: Done in the slide-out parameters fits the map when the filters changed (not the order alone; Esc, C and outside only close); Fit counts each building's ring of homes and keeps clear of the map buttons and the legend (`lib/fit.js`). Before it, 1.15.0 — 2026-11-15, exact fit and zoom keys: the map frames every target on load (a phone opened with 154 of 333 in view, desktop 297); Fit zooms to the exact level that fits the targets (`zoomSnap` 0 only while `fitBounds` picks the zoom; 24 px margin on maps under 600 px, 48 px otherwise), other zooms keep half steps; desktop keys Z / X and + / − zoom one level around the open target, else the visible map's centre. Before it, 1.14.0 — 2026-11-14, Alko: the 14 Alko stores (OSM `shop=alcohol`, brand Alko) join the NV ground intel, a hexagon with an A in `--poi-alko` (pale lime), the same card and tooltip as the groceries, a legend line; `npm run infra` was re-run (infra.json: 1,020 stops, 104 stores). The user confirmed the OSM Alko hours are correct (Sunday opening included), so they are shown as written. Before it, 1.13.0 — top floor: "Top floor only" switch under Flags (floor ≥ floor count, both known; 1- and 2-storey buildings count, the user's choice; `top=1`) and a TOP tag after the profile's floor ("6 / 6 TOP"). The floor count now falls back to the card's `buildingFloorCount` and the detail's `buildingOverrideFloors`; `npm run rebuild` was run on the local database: 372 active listings have a floor, 343 with a count (was 326), 67 on a top floor. Before it, 1.12.1: rent leads the map marker tooltip. Before that, 1.12.0: move-in up front on the profile's star row ("IN 1.12.2026", or the listing's text cut to 40 characters; nothing when absent; `moveInBrief` in lib/format.js). Before it, 1.11.1: profile range labels; 1.11.0: scorched earth (reset of last resort in the parameters and the field manual) and stale stars ignored.
 - Unreleased (2026-12-20): No-go (FR-56, design §8.2), the user's request, name and struck-out marker proposed and approved first: the opposite of the star, a button beside it in the profile, saved in that browser only (`tcb.nogo.v1`, `web/src/lib/nogo.js`). `TargetMarker` in MapView draws the slash into the marker's own path. Star and no-go clear each other. No filter and no button in the rows (an offered "hide no-go" switch was left out: the user wants them visible). 187 tests passed; preview-checked on synthetic data at 1600×900 (RECON and NV), 384×740 and 360×740.
 - Unreleased (2026-12-19): Cost / month starts at 650–1,200 € (`DEFAULT_RENT` in lib/filters.js; the 650 on 2026-12-20) and Area at 45–80 m² (`DEFAULT_SIZE`, 2026-12-20), the user's requests; the crawl still goes to 1,400 € (34 of the 436 homes are above 1,200 €). The crawl has an upper size limit too (2026-12-20, `filters.sizeMax` 80 in config.json, `size[max]=80`): no confirmed run on Oikotie yet, so check at the next import that no home is above 80 m². The 12 homes above 80 m² from Run 3 were deleted from the database on 2026-12-20 at the user's word (with their detail versions): 424 active, all with details, 372 in the window.
